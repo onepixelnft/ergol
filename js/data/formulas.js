@@ -10,6 +10,7 @@ A.CATS = [
   { id: 'thermo', n: 'Thermodynamique' },
   { id: 'fluides', n: 'Mécanique des fluides' },
   { id: 'orbital', n: 'Mécanique orbitale' },
+  { id: 'ergols', n: 'Chimie des ergols' },
   { id: 'maths', n: 'Mathématiques' }
 ];
 
@@ -524,6 +525,134 @@ A.FORMULAS = [
     use: 'Décrire une quantité qui diminue d’un même pourcentage à chaque instant.',
     sens: 'La fonction exponentielle est partout en physique : densité de l’air, refroidissement, radioactivité. Au bout de t = 1/λ, il reste 1/e ≈ 37 %.',
     err: ['Écrire N₀·e^(λt) : la quantité exploserait au lieu de diminuer.']
+  },
+  {
+    id: 'massnum', cat: 'ergols', lvl: 1, name: 'Nombre de masse d’un atome',
+    eq: 'Am = Zp + Nneu', ex: { Zp: 8, Nneu: 8 },
+    use: 'Trouver la masse d’un atome à partir de ses protons et de ses neutrons : un atome de nombre de masse A pèse environ A grammes par mole.',
+    sens: 'Le noyau contient presque toute la masse de l’atome. Protons et neutrons pèsent chacun environ 1 unité de masse atomique ; les électrons sont 1 836 fois plus légers et comptent à peine. L’hydrogène (1 proton, 0 neutron) est l’atome le plus léger : c’est la base de son avantage en propulsion.',
+    err: ['Ajouter les électrons : leur masse est négligeable.', 'Confondre Z (protons, qui définit l’élément) et A (protons + neutrons, qui donne la masse).']
+  },
+  {
+    id: 'molar', cat: 'ergols', lvl: 2, name: 'Masse molaire d’une molécule',
+    eq: 'Mm = (na*Aa + nb*Ab)*Mu', v: { Mm: { n: 'Masse molaire de la molécule', r: [0.002, 0.07] } }, ex: { na: 2, Aa: 1, nb: 1, Ab: 16 },
+    use: 'Calculer la masse d’une mole d’une molécule (H₂O, CO₂, CH₄…) en additionnant les nombres de masse de ses atomes.',
+    sens: 'Pour H₂O : 2 atomes d’hydrogène (A = 1) et 1 atome d’oxygène (A = 16) donnent 18 g/mol, soit 0,018 kg/mol. Plus les molécules éjectées sont légères, plus elles sortent vite de la tuyère à température égale.',
+    err: ['Oublier de multiplier par le nombre d’atomes (le « 2 » de H₂).', 'Laisser le résultat en g/mol dans une formule qui attend des kg/mol (diviser par 1 000).']
+  },
+  {
+    id: 'moles', cat: 'ergols', lvl: 1, name: 'Quantité de matière',
+    eq: 'n = m/Mm', v: { m: { r: [0.01, 100] } }, ex: { m: 36, Mm: 0.018 },
+    use: 'Compter les molécules (en moles) contenues dans une masse donnée : indispensable pour équilibrer une réaction de combustion.',
+    sens: 'Une mole, c’est 6,022 × 10²³ entités. Diviser la masse par la masse molaire donne le nombre de moles : 36 kg d’eau, c’est 2 000 moles.',
+    err: ['Mélanger g et kg : 36 g d’eau font 2 mol, 36 kg en font 2 000.', 'Multiplier au lieu de diviser par la masse molaire.']
+  },
+  {
+    id: 'reacenth', cat: 'ergols', lvl: 3, name: 'Enthalpie de réaction',
+    eq: 'dHr = Hp - Hre', ex: { Hp: -877100, Hre: -74600 },
+    use: 'Calculer l’énergie libérée par une combustion à partir des enthalpies de formation tabulées des produits et des réactifs.',
+    sens: 'ΔH<sub>r</sub> est négatif pour une combustion : les produits (H₂O, CO₂) sont plus stables que les réactifs, et la différence d’énergie part en chaleur. Les corps simples (H₂, O₂) ont une enthalpie de formation nulle. Exemple : CH₄ + 2 O₂ → CO₂ + 2 H₂O donne ΔH ≈ −802 kJ/mol.',
+    err: ['Inverser l’ordre (réactifs − produits) : le signe devient faux.', 'Oublier de multiplier chaque enthalpie de formation par son coefficient dans l’équation (le « 2 » de 2 H₂O).']
+  },
+  {
+    id: 'specen', cat: 'ergols', lvl: 2, name: 'Énergie chimique par kilogramme',
+    eq: 'qm = Qr/Mm', v: { Mm: { n: 'Masse molaire du mélange qui réagit', r: [0.01, 0.2] } }, ex: { Qr: 241800, Mm: 0.018 },
+    use: 'Comparer les ergols sur la quantité d’énergie que contient chaque kilogramme emporté.',
+    sens: 'Une fusée paie chaque kilogramme : ce qui compte, c’est l’énergie par kilogramme d’ergols. Hydrogène + oxygène libèrent environ 13,4 MJ/kg, méthane + oxygène environ 10 MJ/kg.',
+    err: ['Diviser par la masse molaire du seul carburant : il faut toute la masse qui réagit, comburant compris.', 'Garder des kJ/mol sans les convertir en J/mol.']
+  },
+  {
+    id: 'vemax', cat: 'ergols', lvl: 2, name: 'Vitesse d’éjection maximale théorique',
+    eq: 've = sqrt(2*qm)', v: { ve: { n: 'Vitesse d’éjection maximale théorique' } }, ex: { qm: 13400000 },
+    use: 'Trouver la limite absolue d’un couple d’ergols si toute son énergie chimique devenait de l’énergie cinétique des gaz.',
+    sens: 'On écrit ½·v² = q pour 1 kg de gaz. Pour hydrogène + oxygène : √(2 × 13,4 × 10⁶) ≈ 5 200 m/s. Un vrai moteur n’atteint qu’environ 4 400 m/s dans le vide : une partie de l’énergie reste dans la chaleur des gaz qui sortent.',
+    err: ['Oublier le facteur 2 sous la racine.', 'Croire qu’un moteur réel atteint cette vitesse : c’est un plafond.']
+  },
+  {
+    id: 'veideal', cat: 'ergols', lvl: 4, name: 'Vitesse d’éjection idéale d’une tuyère',
+    eq: 've = sqrt(2*gamma/(gamma - 1)*R*Tc/Mm*(1 - (pe/pc)^((gamma - 1)/gamma)))',
+    v: { ve: { n: 'Vitesse d’éjection idéale' }, Mm: { n: 'Masse molaire des gaz brûlés', r: [0.008, 0.026] }, gamma: { r: [1.18, 1.3] }, pe: { r: [5e4, 1.1e5] }, pc: { r: [3e6, 1e7] } },
+    ex: { gamma: 1.22, Tc: 3676, Mm: 0.0222, pe: 101325, pc: 6900000 },
+    use: 'Relier directement le choix des ergols (température de combustion T<sub>c</sub>, masse molaire M des gaz) à la vitesse d’éjection, donc à l’Isp.',
+    sens: 'C’est la formule clé du choix des ergols : v<sub>e</sub> grandit comme √(T<sub>c</sub>/M). Des gaz très chauds et très légers sortent le plus vite. L’hydrogène gagne parce que ses gaz brûlés sont très légers (M ≈ 9 g/mol), même s’ils sont un peu moins chauds.',
+    err: ['Mettre M en g/mol au lieu de kg/mol : le résultat est 31 fois trop petit.', 'Inverser pₑ/p<sub>c</sub> : le rapport doit être inférieur à 1.', 'Oublier que c’est un modèle idéal : les vrais moteurs font quelques pour cent de moins.']
+  },
+  {
+    id: 'velratio', cat: 'ergols', lvl: 2, name: 'Comparer deux couples d’ergols',
+    eq: 'vr = sqrt(T2/T1*Mm1/Mm2)', v: { T1: { n: 'Température de combustion du couple 1', r: [2800, 3700] }, T2: { n: 'Température de combustion du couple 2', r: [2800, 3700] } }, ex: { T1: 3680, Mm1: 0.022, T2: 3000, Mm2: 0.009 },
+    use: 'Estimer de tête quel couple d’ergols donne la plus grande vitesse d’éjection, à tuyère identique.',
+    sens: 'Comme v<sub>e</sub> ∝ √(T<sub>c</sub>/M), le rapport des vitesses ne dépend que des températures et des masses molaires. Kérosène (3 680 K, 22 g/mol) contre hydrogène (3 000 K, 9 g/mol) : √(0,815 × 2,44) ≈ 1,4. Les vraies Isp diffèrent un peu moins (≈ 1,3) car γ change aussi.',
+    err: ['Mettre les masses molaires dans le même sens que les températures : M est au dénominateur pour le couple 2.', 'Oublier la racine carrée.']
+  },
+  {
+    id: 'ofstoich', cat: 'ergols', lvl: 3, name: 'Rapport de mélange stœchiométrique',
+    eq: 'OF = nox*Mox/(nfu*Mfu)', v: { OF: { n: 'Rapport de mélange stœchiométrique (O/F)' } }, ex: { nox: 2, Mox: 0.032, nfu: 1, Mfu: 0.016 },
+    use: 'Trouver la proportion exacte de comburant et de carburant pour qu’ils brûlent entièrement, d’après l’équation de la réaction.',
+    sens: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O : 2 × 32 g d’oxygène pour 16 g de méthane, soit O/F = 4. Pour 2 H₂ + O₂ : 32/4 = 8. Les moteurs fonctionnent volontairement « riches » en carburant (O/F ≈ 5 à 6 pour l’hydrogène) : le carburant en excès allège les gaz et refroidit la chambre.',
+    err: ['Prendre les coefficients sans les multiplier par les masses molaires.', 'Croire que le mélange stœchiométrique donne la meilleure Isp : l’optimum est souvent un peu riche en carburant.']
+  },
+  {
+    id: 'bulkrho', cat: 'ergols', lvl: 3, name: 'Masse volumique moyenne des ergols',
+    eq: 'rho = (1 + OF)/(OF/rhoox + 1/rhofu)', v: { rho: { n: 'Masse volumique moyenne des ergols', r: [60, 1500] }, OF: { r: [2, 6] } }, ex: { OF: 2.6, rhoox: 1141, rhofu: 810 },
+    use: 'Savoir quel volume de réservoirs il faut pour une masse d’ergols donnée.',
+    sens: 'On additionne les volumes : pour 1 kg de carburant et O/F kg de comburant, le volume vaut O/F/ρ<sub>ox</sub> + 1/ρ<sub>f</sub>. Kérosène + oxygène : ≈ 1 020 kg/m³. Hydrogène + oxygène : ≈ 280 kg/m³ seulement, d’où les énormes réservoirs d’hydrogène.',
+    err: ['Faire la moyenne simple des deux masses volumiques : il faut pondérer par les masses et additionner les volumes.', 'Oublier le « 1 + » du numérateur (la masse du carburant).']
+  },
+  {
+    id: 'densimp', cat: 'ergols', lvl: 2, name: 'Impulsion volumique',
+    eq: 'Id = rho*Isp', v: { rho: { n: 'Masse volumique moyenne des ergols', r: [250, 1300] } }, ex: { rho: 1025, Isp: 300 },
+    use: 'Comparer des ergols quand c’est le volume des réservoirs qui limite, comme pour un premier étage.',
+    sens: 'L’Isp mesure l’efficacité par kilogramme, I<sub>d</sub> par mètre cube. Hydrogène : 280 × 390 ≈ 110 000. Kérosène : 1 025 × 300 ≈ 307 000. Le kérosène est presque 3 fois meilleur par litre de réservoir. C’est pour ça que tant de premiers étages brûlent du kérosène ou du méthane, et les étages supérieurs de l’hydrogène.',
+    err: ['Conclure qu’un ergol est « le meilleur » d’après la seule Isp.', 'Utiliser la masse volumique d’un seul des deux ergols.']
+  },
+  {
+    id: 'ionv', cat: 'ergols', lvl: 4, name: 'Vitesse d’un ion accéléré',
+    eq: 'v = sqrt(2*e0*U/(Am*u))', v: { v: { n: 'Vitesse de l’ion en sortie', r: [1e4, 1e5] }, Am: { n: 'Nombre de masse de l’ion (protons + neutrons)', r: [4, 132] } }, ex: { U: 1000, Am: 131 },
+    use: 'Calculer la vitesse d’éjection d’un propulseur ionique, qui accélère des ions avec une tension électrique au lieu de brûler des ergols.',
+    sens: 'L’ion gagne l’énergie e·U et la transforme en ½·m·v². Sa masse vaut A × u : protons et neutrons fixent donc directement la vitesse. Le xénon (54 protons, 77 neutrons, A = 131) sous 1 000 V sort à environ 38 km/s, soit une Isp d’environ 3 900 s. Un ion plus léger irait plus vite, mais le xénon, lourd et facile à ioniser, donne plus de poussée par watt.',
+    err: ['Oublier de multiplier A par u = 1,66 × 10⁻²⁷ kg.', 'Confondre la tension (en volts) avec l’énergie (en joules) : il faut multiplier par la charge e.']
+  },
+  {
+    id: 'jetpower', cat: 'propulsion', lvl: 2, name: 'Puissance du jet',
+    eq: 'Pw = 1/2*mdot*ve^2', v: { Pw: { n: 'Puissance du jet', r: [1e3, 1e10] } }, ex: { mdot: 250, ve: 3000 },
+    use: 'Mesurer la puissance mécanique emportée chaque seconde par les gaz éjectés.',
+    sens: 'C’est l’énergie cinétique ½·m·v² éjectée chaque seconde. Un moteur de 250 kg/s à 3 000 m/s développe environ 1,1 GW, la puissance d’une grosse centrale électrique. C’est aussi pourquoi la propulsion électrique, limitée à quelques kilowatts, ne produit qu’une poussée minuscule.',
+    err: ['Oublier le ½.', 'Oublier le carré sur la vitesse.']
+  },
+  {
+    id: 'emc2', cat: 'ergols', lvl: 3, name: 'Équivalence masse-énergie',
+    eq: 'En = dm*c0^2', ex: { dm: 0.001 },
+    use: 'Comparer l’énergie chimique à l’énergie nucléaire, qui convertit une petite partie de la masse des noyaux en énergie.',
+    sens: 'Une réaction chimique change la masse de moins d’un milliardième ; la fission d’un noyau d’uranium en convertit près de 0,1 %. Un gramme de masse transformée libère 9 × 10¹³ J. C’est l’idée des fusées nucléaires thermiques : un réacteur chauffe de l’hydrogène, éjecté à plus de 8 km/s (Isp ≈ 850 à 900 s).',
+    err: ['Oublier le carré sur c.', 'Croire que toute la masse du combustible devient de l’énergie : seule une infime fraction Δm disparaît.']
+  },
+  {
+    id: 'dvsum', cat: 'fusee', lvl: 1, name: 'Budget de Δv',
+    eq: 'dv = dv1 + dv2', v: { dv: { n: 'Δv total' } }, ex: { dv1: 3500, dv2: 5900 },
+    use: 'Additionner les Δv de plusieurs étages ou de plusieurs manœuvres pour vérifier qu’une mission est possible.',
+    sens: 'Les Δv s’additionnent : c’est la « monnaie » de toute mission spatiale. Atteindre l’orbite basse demande environ 9,4 km/s, pertes comprises. Passer ensuite à l’orbite géostationnaire demande environ 3,9 km/s de plus.',
+    err: ['Additionner des vitesses d’éjection au lieu des Δv.', 'Oublier les pertes par gravité et par traînée dans le budget.']
+  },
+  {
+    id: 'payload', cat: 'fusee', lvl: 2, name: 'Rapport de charge utile',
+    eq: 'lam = mpl/(m0 - mpl)', v: { m0: { r: [1e5, 8e5] } }, ex: { mpl: 20000, m0: 550000 },
+    use: 'Mesurer quelle part de la masse d’une fusée est réellement utile : le satellite ou la capsule.',
+    sens: 'Pour l’orbite basse, un lanceur ne place qu’environ 2 à 4 % de sa masse au décollage. Le reste, ce sont surtout des ergols : c’est la conséquence directe de l’équation de Tsiolkovski.',
+    err: ['Diviser par m₀ au lieu de (m₀ − m<sub>u</sub>) : c’est une autre définition, la fraction de charge utile.']
+  },
+  {
+    id: 'structcoef', cat: 'fusee', lvl: 2, name: 'Indice structural d’un étage',
+    eq: 'es = ms/(ms + mp)', ex: { ms: 4000, mp: 40000 },
+    use: 'Juger la légèreté d’un étage : quelle fraction de sa masse est de la structure (réservoirs, moteurs, tuyauterie).',
+    sens: 'Plus l’indice est petit, plus l’étage est efficace. Les bons étages descendent vers 0,05 à 0,1. Un étage à hydrogène est plus lourd en structure, car il lui faut de grands réservoirs isolés.',
+    err: ['Diviser par la masse d’ergols seule.', 'Compter la charge utile dans la structure.']
+  },
+  {
+    id: 'hohmann', cat: 'orbital', lvl: 4, name: 'Transfert de Hohmann (première poussée)',
+    eq: 'dv = sqrt(mu/r1)*(sqrt(2*r2/(r1 + r2)) - 1)', v: { dv: { n: 'Δv de la première poussée' } }, ex: { mu: 3.986e14, r1: 6778000, r2: 42164000 },
+    use: 'Calculer la poussée nécessaire pour quitter une orbite circulaire et partir sur l’ellipse qui mène à une orbite plus haute.',
+    sens: 'On accélère au périgée pour allonger l’orbite jusqu’au rayon visé. Depuis l’orbite de l’ISS vers l’orbite géostationnaire : environ 2,4 km/s. Une seconde poussée à l’arrivée (≈ 1,5 km/s) rend l’orbite circulaire.',
+    err: ['Oublier le « − 1 » : on calcule une variation de vitesse, pas une vitesse.', 'Utiliser des altitudes au lieu de rayons mesurés depuis le centre de la Terre.']
   }
 ];
 }

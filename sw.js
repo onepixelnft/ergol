@@ -1,4 +1,4 @@
-const CACHE = 'ergol-v2';
+const CACHE = 'ergol-v3';
 const FILES = [
   './',
   'index.html',
@@ -17,7 +17,7 @@ const FILES = [
   'js/ui.js',
   'js/data/formulas.js',
   'js/data/lab.js',
-  'js/data/lessons-engine.js',
+  'js/data/lessons-engine.js', 'js/data/lessons-chimie.js',
   'js/data/lessons-math.js',
   'js/data/lessons-simu.js',
   'js/data/lessons-thermo.js',

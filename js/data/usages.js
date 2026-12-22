@@ -296,6 +296,82 @@ A.USES = {
     ['Carbone 14', 'Le carbone 14 perd la moitié de ses atomes en 5 730 ans : c’est ce qui permet de dater des objets anciens.'],
     ['Médicament', 'Éliminé avec k = 0,1 par heure, un médicament voit sa concentration divisée par environ 2,7 toutes les 10 heures.'],
     ['Atmosphère', 'La masse volumique de l’air décroît elle aussi de façon exponentielle avec l’altitude.']
+  ],
+  massnum: [
+    ['Hydrogène', '1 proton et 0 neutron : A = 1. C’est l’atome le plus léger de l’Univers, la raison pour laquelle l’hydrogène est le roi de l’Isp.'],
+    ['Oxygène et carbone', 'Oxygène : 8 protons + 8 neutrons = 16. Carbone : 6 + 6 = 12. Ce sont les briques du kérosène, du méthane et de leurs gaz brûlés.'],
+    ['Xénon', '54 protons + 77 neutrons = 131 : un atome lourd, choisi pour les propulseurs ioniques des satellites.']
+  ],
+  molar: [
+    ['Vapeur d’eau', 'H₂O : 2 × 1 + 16 = 18 g/mol. C’est le seul gaz rejeté par un moteur hydrogène-oxygène brûlant exactement à la stœchiométrie.'],
+    ['Dioxyde de carbone', 'CO₂ : 12 + 2 × 16 = 44 g/mol, plus de deux fois plus lourd que l’eau : les moteurs à kérosène rejettent des gaz plus lourds, donc plus lents.'],
+    ['Méthane', 'CH₄ : 12 + 4 × 1 = 16 g/mol, le carburant des nouveaux moteurs réutilisables.']
+  ],
+  moles: [
+    ['Réservoir d’hydrogène', '100 kg d’hydrogène (M = 0,002 kg/mol) représentent 50 000 moles de H₂, qu’il faudra associer à 25 000 moles de O₂.'],
+    ['Verre d’eau', '18 g d’eau, soit une gorgée, contiennent exactement 1 mole, environ 6 × 10²³ molécules.']
+  ],
+  reacenth: [
+    ['Méthane et oxygène', 'CH₄ + 2 O₂ → CO₂ + 2 H₂O : (−393,5 − 2 × 241,8) − (−74,6) ≈ −802 kJ par mole de méthane brûlée.'],
+    ['Hydrogène et oxygène', 'H₂ + ½ O₂ → H₂O (gaz) : −241,8 − 0 = −241,8 kJ/mol. Les réactifs étant des corps simples, leur enthalpie de formation est nulle.']
+  ],
+  specen: [
+    ['Hydrogène et oxygène', '241 800 J/mol divisés par 0,018 kg/mol (une mole d’eau formée) donnent environ 13,4 MJ par kilogramme de mélange.'],
+    ['Méthane et oxygène', '802 000 J/mol pour 80 g de mélange (16 g de méthane + 64 g d’oxygène) : environ 10 MJ/kg.'],
+    ['Comparaison', 'Une batterie lithium-ion stocke environ 0,9 MJ/kg : plus de dix fois moins que des ergols. C’est pourquoi les fusées restent chimiques.']
+  ],
+  vemax: [
+    ['Hydrogène et oxygène', '√(2 × 13,4 × 10⁶) ≈ 5 200 m/s au maximum. Le meilleur moteur réel, dans le vide, atteint environ 4 450 m/s.'],
+    ['Méthane et oxygène', '√(2 × 10 × 10⁶) ≈ 4 500 m/s au maximum, contre environ 3 700 m/s pour un vrai moteur dans le vide.']
+  ],
+  veideal: [
+    ['Kérosène et oxygène', 'T<sub>c</sub> ≈ 3 680 K, M ≈ 22 g/mol, γ ≈ 1,22, détente de 69 bar à 1 bar : vₑ ≈ 2 850 m/s, soit environ 290 s d’Isp au niveau de la mer.'],
+    ['Hydrogène et oxygène', 'T<sub>c</sub> ≈ 3 000 K mais M ≈ 9 g/mol : avec la même détente, vₑ ≈ 3 950 m/s. La faible masse molaire l’emporte sur la température.']
+  ],
+  velratio: [
+    ['Hydrogène contre kérosène', '√(3 000/3 680 × 22/9) ≈ 1,4 : les gaz de l’hydrogène sortent environ 40 % plus vite.'],
+    ['Méthane contre kérosène', '√(3 530/3 680 × 22/20,6) ≈ 1,01 : un gain faible. Le méthane est surtout choisi parce qu’il brûle proprement, ce qui facilite la réutilisation.']
+  ],
+  ofstoich: [
+    ['Méthane', 'CH₄ + 2 O₂ : 64 g d’oxygène pour 16 g de méthane, O/F = 4. Les moteurs réels tournent vers 3,2 à 3,6.'],
+    ['Hydrogène', '2 H₂ + O₂ : 32 g d’oxygène pour 4 g d’hydrogène, O/F = 8. Les moteurs réels tournent vers 5 à 6, riches en hydrogène.'],
+    ['Kérosène', 'Modélisé par (CH₂)ₙ : CH₂ + 1,5 O₂ donne O/F ≈ 48/14 ≈ 3,4. Les moteurs réels tournent vers 2,3 à 2,7.']
+  ],
+  bulkrho: [
+    ['Kérosène et oxygène', 'O/F = 2,6, ρ<sub>ox</sub> = 1 141 et ρ<sub>f</sub> = 810 kg/m³ : environ 1 020 kg/m³, à peu près la densité de l’eau.'],
+    ['Hydrogène et oxygène', 'O/F = 4, ρ<sub>f</sub> = 71 kg/m³ : environ 280 kg/m³ seulement. Le réservoir d’hydrogène d’un étage cryogénique est bien plus grand que celui d’oxygène.']
+  ],
+  densimp: [
+    ['Premier étage', 'Kérosène : 1 025 × 300 ≈ 307 000 kg·s/m³. Hydrogène : 280 × 390 ≈ 110 000. Pour un volume de réservoirs limité, le kérosène pousse presque 3 fois plus.'],
+    ['Étage supérieur', 'Là-haut, c’est la masse qui compte, pas le volume : la meilleure Isp de l’hydrogène reprend l’avantage.']
+  ],
+  ionv: [
+    ['Propulseur ionique au xénon', 'A = 131, U = 1 000 V : v ≈ 38 km/s, soit une Isp d’environ 3 900 s, plus de dix fois celle d’un moteur chimique.'],
+    ['Krypton', 'A = 84, moins cher que le xénon : sous la même tension, ses ions sortent √(131/84) ≈ 1,25 fois plus vite.']
+  ],
+  jetpower: [
+    ['Moteur de premier étage', '250 kg/s à 3 000 m/s : ½ × 250 × 3 000² ≈ 1,1 GW, autant qu’un réacteur nucléaire.'],
+    ['Propulseur ionique', '6 mg/s de xénon à 30 km/s : environ 2,7 kW seulement. D’où une poussée de l’ordre du dixième de newton.']
+  ],
+  emc2: [
+    ['Un gramme de masse', '0,001 kg × (3 × 10⁸ m/s)² = 9 × 10¹³ J : l’énergie d’environ 6 700 tonnes de mélange hydrogène-oxygène.'],
+    ['Fusée nucléaire thermique', 'Un réacteur chauffe de l’hydrogène pur, très léger, jusqu’à environ 2 500 K : Isp ≈ 850 à 900 s, près de deux fois celle des meilleurs moteurs chimiques.']
+  ],
+  dvsum: [
+    ['Rejoindre l’orbite basse', 'Environ 7,8 km/s de vitesse orbitale + 1,5 km/s de pertes par gravité et traînée ≈ 9,4 km/s.'],
+    ['Aller sur la Lune', 'Orbite basse ≈ 9,4 km/s, puis injection vers la Lune ≈ 3,1 km/s, puis mise en orbite lunaire ≈ 0,9 km/s : plus de 13 km/s au total.']
+  ],
+  payload: [
+    ['Lanceur moyen', '22 t en orbite basse pour environ 550 t au décollage : λ ≈ 22/528 ≈ 0,04.'],
+    ['Vers l’orbite géostationnaire', 'Le même lanceur n’emporte que 5 à 8 t vers l’orbite de transfert : λ ≈ 0,01, car le Δv demandé est plus grand.']
+  ],
+  structcoef: [
+    ['Étage à kérosène', '4 t de structure pour 40 t d’ergols : ε<sub>s</sub> ≈ 0,09.'],
+    ['Pourquoi c’est crucial', 'Avec ε<sub>s</sub> = 0,1 et vₑ = 3 000 m/s, un seul étage plafonne à environ 3 000 × ln(10) ≈ 6,9 km/s sans charge utile : pas assez pour l’orbite.']
+  ],
+  hohmann: [
+    ['Vers l’orbite géostationnaire', 'Depuis 400 km (r₁ = 6 778 km) vers r₂ = 42 164 km : première poussée ≈ 2,4 km/s.'],
+    ['Remonter la station spatiale', 'Pour passer de 400 à 410 km, la poussée n’est que d’environ 3 m/s : les petits moteurs suffisent.']
   ]
 };
 }

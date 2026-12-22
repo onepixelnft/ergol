@@ -19,7 +19,7 @@ A.route('bienvenue', (el, step) => {
 <h1>Apprends la propulsion spatiale, formule après formule</h1>
 <p class="lead">Ergol est une école interactive : tu apprends les formules par cœur, tu comprends ce qu’elles signifient, tu calcules vite et tu résous de vrais problèmes de fusée, du décollage jusqu’à l’orbite.</p>
 <div class="feat">
-<div><b>71 formules</b><span>Sens physique, unités, exemple résolu, erreurs fréquentes et exercice pour chacune.</span></div>
+<div><b>89 formules</b><span>Sens physique, unités, exemple résolu, erreurs fréquentes et exercice pour chacune.</span></div>
 <div><b>Mémorisation espacée</b><span>Sept types de flashcards ; les formules difficiles reviennent plus souvent.</span></div>
 <div><b>Calcul et manipulation</b><span>Défis chronométrés, isolement des inconnues avec indices progressifs.</span></div>
 <div><b>Simuler</b><span>Expériences interactives, schéma de moteur, et un labo pour apprendre à coder tes propres simulations.</span></div>
@@ -113,7 +113,7 @@ function trajectory(el) {
   const bz = t => [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]);
   const nx = A.nextStep();
   const cur = nx.u ? A.UNITS.indexOf(nx.u) : A.UNITS.length;
-  const short = ['Calcul', 'Forces', 'Cinématique', 'Poussée', 'Δv', 'Vol', 'Aéro', 'Énergie', 'Gaz', 'Fluides', 'Tuyère', 'Orbite', 'Simuler'];
+  const short = ['Calcul', 'Forces', 'Cinématique', 'Poussée', 'Δv', 'Vol', 'Aéro', 'Énergie', 'Gaz', 'Fluides', 'Tuyère', 'Ergols', 'Orbite', 'Simuler'];
   const n = A.UNITS.length;
   const full = W > 520;
   let nodes = '';
@@ -124,7 +124,7 @@ function trajectory(el) {
     const len = Math.hypot(x2 - x, y2 - y) || 1;
     const side = i % 2 === 0 ? -1 : 1;
     let lx = (y2 - y) / len * side, ly = -(x2 - x) / len * side;
-    const lw = 8 * (String(i + 1).length + short[i].length + 3);
+    const lw = 8 * (String(i + 1).length + (short[i] || u.n).length + 3);
     if ((lx < -0.35 && x + lx * 24 - lw < 2) || (lx > 0.35 && x + lx * 24 + lw > W - 2)) { lx = -lx; ly = -ly; }
     const done = !!A.st.done.units[u.id], here = i === cur;
     const off = here ? 26 : 20;
@@ -132,7 +132,7 @@ function trajectory(el) {
     const show = full || here || done || i === cur + 1;
     nodes += '<a href="#parcours" aria-label="' + esc(u.n) + '"><circle cx="' + x + '" cy="' + y + '" r="' + (here ? 11 : 7) + '" fill="' + (done ? 'var(--cy)' : here ? '#0b1231' : '#0b1231') + '" stroke="' + (done || here ? 'var(--cy)' : '#3a4a8a') + '" stroke-width="2"/>' +
       (!done && pr > 0.02 ? '<circle cx="' + x + '" cy="' + y + '" r="' + (here ? 11 : 7) + '" fill="none" stroke="var(--vi)" stroke-width="3" stroke-dasharray="' + (2 * Math.PI * (here ? 11 : 7) * pr) + ' 99" transform="rotate(-90 ' + x + ' ' + y + ')"/>' : '') +
-      (show ? '<text class="lab' + (done || here ? '' : ' dim') + '" x="' + (x + lx * off) + '" y="' + (y + ly * off + 4) + '" text-anchor="' + (lx > 0.35 ? 'start' : lx < -0.35 ? 'end' : 'middle') + '">' + (i + 1) + ' · ' + short[i] + '</text>' : '') + '</a>';
+      (show ? '<text class="lab' + (done || here ? '' : ' dim') + '" x="' + (x + lx * off) + '" y="' + (y + ly * off + 4) + '" text-anchor="' + (lx > 0.35 ? 'start' : lx < -0.35 ? 'end' : 'middle') + '">' + (i + 1) + ' · ' + (short[i] || u.n) + '</text>' : '') + '</a>';
   });
   const [rx, ry] = bz(0.06 + 0.9 * Math.min(cur, n - 1) / (n - 1));
   const [ax, ay] = bz(Math.min(1, 0.06 + 0.9 * Math.min(cur, n - 1) / (n - 1) + 0.01));

@@ -7,7 +7,7 @@ A.TOPICS = [
   ['poussee', 'Poussée'], ['masse', 'Masse et poids'], ['acceleration', 'Accélération'], ['vitesse', 'Vitesse'],
   ['gravite', 'Gravité'], ['trainee', 'Traînée'], ['mach', 'Nombre de Mach'], ['impulsion', 'Impulsion'],
   ['isp', 'Impulsion spécifique'], ['twr', 'Rapport poussée/poids'], ['deltav', 'Δv'], ['orbital', 'Mécanique orbitale'],
-  ['espace', 'Mouvement dans l’espace'], ['thermo', 'Thermo et fluides']
+  ['espace', 'Mouvement dans l’espace'], ['thermo', 'Thermo et fluides'], ['ergols', 'Choix des ergols']
 ];
 
 A.PROBLEMS = [
@@ -456,6 +456,54 @@ A.PROBLEMS = [
         steps: [
           { q: 'Variation de vitesse obtenue ?', a: dv, u: 'm/s', f: 'impmom', how: `Δv = F·Δt/m = ${F} × ${dt} / ${f(m)} = ${f(dv)} m/s (la masse varie très peu ici)` },
           { q: 'Distance parcourue en une heure à cette vitesse supplémentaire ?', a: dv * 3600, u: 'm', f: 'avgspeed', how: `Sans frottement, la vitesse se conserve : d = ${f(dv)} × 3 600 = ${f(dv * 3600)} m` }
+        ]
+      };
+    }
+  },
+  {
+    id: 'p-eau', topic: 'ergols', lvl: 2, t: 'L’énergie de l’hydrogène',
+    gen: R => {
+      const mH = R.pick([2, 4, 6, 10, 20]);
+      const n = mH / 0.002, mO = n / 2 * 0.032, Q = n * 241800, q = 241800 / 0.018, v = Math.sqrt(2 * q);
+      return {
+        ctx: `Un étage brûle ${mH} kg d’hydrogène H₂ (2 g/mol) avec de l’oxygène O₂ (32 g/mol) selon H₂ + ½ O₂ → H₂O. Chaque mole d’eau formée libère 241,8 kJ.`,
+        steps: [
+          { q: 'Combien de moles de H₂ cela représente-t-il ?', a: n, u: 'mol', f: 'moles', how: `n = m/M = ${mH} / 0,002 = ${f(n)} mol` },
+          { q: 'Quelle masse d’oxygène faut-il pour tout brûler ?', a: mO, u: 'kg', f: 'ofstoich', how: `Il faut ½ mole d’O₂ par mole de H₂ : ${f(n / 2)} mol × 0,032 kg/mol = ${f(mO)} kg (rapport O/F = 8)` },
+          { q: 'Quelle énergie la combustion libère-t-elle ?', a: Q, u: 'J', f: 'reacenth', how: `Q = n × 241 800 = ${f(n)} × 241 800 = ${f(Q)} J` },
+          { q: 'Quelle serait la vitesse d’éjection maximale théorique si toute cette énergie devenait du mouvement ?', a: v, u: 'm/s', f: 'vemax', how: `Par kilogramme de mélange : q = 241 800 / 0,018 = ${f(q)} J/kg, puis vₑ = √(2q) = ${f(v)} m/s. Les vrais moteurs atteignent environ 85 % de cette valeur dans le vide.` }
+        ]
+      };
+    }
+  },
+  {
+    id: 'p-methane', topic: 'ergols', lvl: 3, t: 'Brûler du méthane',
+    gen: R => {
+      const mf = R.pick([100, 160, 200, 320, 400]);
+      const n = mf / 0.016, OF = 2 * 0.032 / 0.016, mox = OF * mf, dH = -393500 - 2 * 241800 + 74600, Q = -dH * n;
+      return {
+        ctx: `Un moteur brûle du méthane : CH₄ + 2 O₂ → CO₂ + 2 H₂O. Masses molaires : CH₄ 16 g/mol, O₂ 32 g/mol. Enthalpies de formation : CO₂ −393,5 kJ/mol, H₂O (gaz) −241,8 kJ/mol, CH₄ −74,6 kJ/mol, O₂ 0.`,
+        steps: [
+          { q: 'Quel est le rapport de mélange O/F stœchiométrique ?', a: OF, u: '', f: 'ofstoich', how: 'O/F = 2 × 32 / (1 × 16) = 4' },
+          { q: `Quelle masse d’oxygène faut-il pour brûler ${mf} kg de méthane ?`, a: mox, u: 'kg', f: 'ofstoich', how: `m_ox = O/F × m_f = 4 × ${mf} = ${f(mox)} kg` },
+          { q: 'Quelle est l’enthalpie de réaction par mole de méthane ?', a: dH, u: 'J/mol', f: 'reacenth', how: `ΔH = (−393 500 − 2 × 241 800) − (−74 600) = ${f(dH)} J/mol. Négatif : de la chaleur est libérée.` },
+          { q: `Quelle énergie libèrent les ${mf} kg de méthane ?`, a: Q, u: 'J', f: 'moles', how: `n = ${mf} / 0,016 = ${f(n)} mol, puis Q = ${f(n)} × 802 500 = ${f(Q)} J` }
+        ]
+      };
+    }
+  },
+  {
+    id: 'p-choix', topic: 'ergols', lvl: 3, t: 'Quel ergol pour quel étage ?',
+    gen: R => {
+      const V = R.pick([100, 200, 300, 500]);
+      const rk = 1025, Ik = 300, rh = 280, Ih = 390;
+      const vr = Math.sqrt(3000 / 3680 * 0.022 / 0.009), Mk = rk * V, Mh = rh * V, Ik2 = rk * Ik, Ih2 = rh * Ih;
+      return {
+        ctx: `On compare deux couples pour remplir ${V} m³ de réservoirs. Kérosène + oxygène : T<sub>c</sub> ≈ 3 680 K, M ≈ 22 g/mol, ρ ≈ ${rk} kg/m³, Isp ≈ ${Ik} s. Hydrogène + oxygène : T<sub>c</sub> ≈ 3 000 K, M ≈ 9 g/mol, ρ ≈ ${rh} kg/m³, Isp ≈ ${Ih} s.`,
+        steps: [
+          { q: 'D’après √(T/M), combien de fois plus vite sortent les gaz de l’hydrogène ?', a: vr, u: '', f: 'velratio', how: `vₑ(H₂)/vₑ(kéro) = √(3 000/3 680 × 22/9) = ${f(vr, 3)}` },
+          { q: 'Quelle masse de mélange kérosène-oxygène tient dans les réservoirs ?', a: Mk, u: 'kg', f: 'density', how: `m = ρ·V = ${rk} × ${V} = ${f(Mk)} kg, contre ${f(Mh)} kg seulement pour l’hydrogène` },
+          { q: 'Quelle est l’impulsion volumique du kérosène ?', a: Ik2, u: 'kg·s/m³', f: 'densimp', how: `I_d = ρ·Isp = ${rk} × ${Ik} = ${f(Ik2)} kg·s/m³, contre ${rh} × ${Ih} = ${f(Ih2)} pour l’hydrogène. Par mètre cube, le kérosène est ${f(Ik2 / Ih2, 3)} fois meilleur : parfait pour un premier étage. L’hydrogène, plus efficace par kilogramme, brille sur les étages supérieurs.` }
         ]
       };
     }

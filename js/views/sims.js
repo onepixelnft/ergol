@@ -12,7 +12,8 @@ const SIMS = [
   { id: 'orbite', n: 'Trajectoire orbitale', d: 'Lance un satellite horizontalement : chute, orbite ou libération ?', f: ['vcirc', 'vesc', 'visviva', 'period'] },
   { id: 'energie', n: 'Conservation de l’énergie', d: 'Énergies cinétique et potentielle d’un objet lancé, avec ou sans frottement.', f: ['kinetic', 'potential'] },
   { id: 'fluide', n: 'Écoulement dans une conduite', d: 'Continuité et Bernoulli dans un rétrécissement.', f: ['continuity', 'bernoulli', 'massflow'] },
-  { id: 'tsiolkovsky', n: 'Équation de Tsiolkovski', d: 'Le Δv en fonction du rapport de masse et de la vitesse d’éjection.', f: ['tsiolkovsky', 'massratio', 'veisp'] }
+  { id: 'tsiolkovsky', n: 'Équation de Tsiolkovski', d: 'Le Δv en fonction du rapport de masse et de la vitesse d’éjection.', f: ['tsiolkovsky', 'massratio', 'veisp'] },
+  { id: 'ergols', n: 'Comparateur d’ergols', d: 'Température, masse molaire, densité : compare les couples d’ergols et trouve le meilleur pour chaque étage.', f: ['veideal', 'velratio', 'densimp', 'bulkrho'] }
 ];
 
 A.SIMS = SIMS;
@@ -459,6 +460,66 @@ const SIMV = {
       const mf = st.m0 / st.R, need = Math.exp(9400 / ve);
       ro(el, [['vₑ = Isp·g₀', E.fmt(ve, 4) + ' m/s'], ['Δv', E.fmt(dv, 4) + ' m/s'], ['Fraction d’ergols', E.fmt((1 - 1 / st.R) * 100, 3) + ' %'], ['Masse finale', E.fmt(mf, 4) + ' t'], ['Ergols', E.fmt(st.m0 - mf, 4) + ' t'], ['Rapport pour 9,4 km/s', E.fmt(need, 3)]]);
       $('#xp', el).innerHTML = '<p>Δv = vₑ·ln(m₀/m_f) = ' + E.fmt(ve, 4) + ' × ln(' + E.fmt(st.R, 3) + ') = ' + E.fmt(dv, 4) + ' m/s.</p><p>La courbe s’aplatit : passer d’un rapport de 5 à 10 n’ajoute que vₑ·ln 2 ≈ ' + E.fmt(ve * Math.LN2, 4) + ' m/s. Pour atteindre l’orbite basse avec un seul étage et cette Isp, il faudrait un rapport de masse de ' + E.fmt(need, 3) + ', soit ' + E.fmt((1 - 1 / need) * 100, 3) + ' % d’ergols : presque aucune place pour la structure et la charge utile. C’est pour cela qu’on utilise des étages.</p>';
+    };
+    el.addEventListener('simchange', draw);
+    draw();
+    const obs = new ResizeObserver(draw);
+    obs.observe(cv);
+    A.onLeave(() => obs.disconnect());
+  },
+
+  ergols(el) {
+    const REF = [
+      { n: 'O₂ + H₂', Tc: 3000, M: 9, ga: 1.26, rho: 280 },
+      { n: 'O₂ + CH₄', Tc: 3530, M: 20.6, ga: 1.2, rho: 810 },
+      { n: 'O₂ + kérosène', Tc: 3680, M: 22, ga: 1.22, rho: 1020 },
+      { n: 'N₂O₄ + MMH', Tc: 3400, M: 21.5, ga: 1.25, rho: 1200 }
+    ];
+    const st = shell(el, 'ergols', [
+      ['Tc', 'Température de combustion Tc', 2000, 3900, 10, 'K', 3680, v => E.fmt(v, 4)],
+      ['M', 'Masse molaire des gaz M', 2, 40, 0.1, 'g/mol', 22, v => E.fmt(v, 3)],
+      ['ga', 'Rapport des capacités γ', 1.1, 1.4, 0.01, '', 1.22, v => E.fmt(v, 3)],
+      ['pr', 'Détente pression chambre / sortie', 5, 300, 1, '', 68, v => E.fmt(v, 3)],
+      ['rho', 'Masse volumique ρ', 60, 1500, 5, 'kg/m³', 1020, v => E.fmt(v, 4)]
+    ], { h: 360, presets: REF.map(r => ({ n: r.n, v: { Tc: r.Tc, M: r.M, ga: r.ga, rho: r.rho } })).concat([{ n: 'H₂ chauffé (nucléaire)', v: { Tc: 2500, M: 2, ga: 1.35, rho: 71 } }]) });
+    const cv = $('#cv', el);
+    const ve = (Tc, M, ga) => Math.sqrt(2 * ga / (ga - 1) * 8.314 * Tc / (M / 1000) * (1 - Math.pow(1 / st.pr, (ga - 1) / ga)));
+    const draw = () => {
+      const { c, W, H } = canvasCtx(cv);
+      if (!W || !H) return;
+      c.fillStyle = '#050920'; c.fillRect(0, 0, W, H);
+      const rows = REF.map(r => ({ n: r.n, isp: ve(r.Tc, r.M, r.ga) / G0, rho: r.rho })).concat([{ n: 'Ton réglage', isp: ve(st.Tc, st.M, st.ga) / G0, rho: st.rho, me: true }]);
+      rows.forEach(r => { r.id = r.isp * r.rho; });
+      const narrow = W < 520, lw = narrow ? 104 : 140, fs = narrow ? 11 : 13, pad = 12, vw = narrow ? 64 : 84;
+      const groups = [['Isp : efficacité par kilogramme (s)', 'isp', '--cy'], ['Impulsion volumique ρ·Isp : efficacité par litre de réservoir', 'id', '--vi']];
+      const gh = (H - pad * 2) / 2;
+      groups.forEach(([title, key, col], gi) => {
+        const y0 = pad + gi * gh;
+        c.fillStyle = cssColor('--ink'); c.font = '600 ' + (fs + 1) + 'px "IBM Plex Sans", sans-serif'; c.textAlign = 'left';
+        c.fillText(title, pad, y0 + fs + 2, W - pad * 2);
+        const max = Math.max(...rows.map(r => r[key])) * 1.02;
+        const bh = (gh - fs - 22) / rows.length;
+        rows.forEach((r, i) => {
+          const y = y0 + fs + 12 + i * bh, w = Math.max(2, (W - lw - vw - pad * 2) * r[key] / max);
+          c.fillStyle = r.me ? cssColor('--hot') : cssColor('--mute');
+          c.font = (r.me ? '600 ' : '') + fs + 'px "IBM Plex Sans", sans-serif'; c.textAlign = 'right';
+          c.fillText(r.n, pad + lw - 8, y + bh * 0.62);
+          c.fillStyle = r.me ? cssColor('--hot') : cssColor(col);
+          c.globalAlpha = r.me ? 1 : 0.8;
+          c.fillRect(pad + lw, y + bh * 0.18, w, bh * 0.64);
+          c.globalAlpha = 1;
+          c.fillStyle = cssColor('--ink'); c.textAlign = 'left'; c.font = fs + 'px "IBM Plex Sans", sans-serif';
+          c.fillText(E.fmt(r[key], 3), pad + lw + w + 6, y + bh * 0.62);
+        });
+      });
+      c.textAlign = 'left';
+      const me = rows[rows.length - 1], k = rows[2];
+      const rankI = rows.filter(r => r.isp > me.isp).length + 1, rankD = rows.filter(r => r.id > me.id).length + 1;
+      ro(el, [['vₑ idéale', E.fmt(me.isp * G0, 4) + ' m/s'], ['Isp idéale', E.fmt(me.isp, 3) + ' s'], ['Impulsion volumique', E.fmt(me.id, 3) + ' kg·s/m³'], ['Vitesse comparée au kérosène', '× ' + E.fmt(me.isp / k.isp, 3)]]);
+      $('#xp', el).innerHTML = '<p>Ton réglage est <b>' + rankI + '<sup>e</sup> sur 5</b> pour l’Isp et <b>' + rankD + '<sup>e</sup> sur 5</b> pour l’impulsion volumique.</p>' +
+        '<p>vₑ grandit comme √(T<sub>c</sub>/M) : diviser la masse molaire par 2 multiplie la vitesse par √2 ≈ 1,41, alors qu’il faudrait doubler la température pour le même gain. C’est pourquoi l’hydrogène gagne sur l’Isp malgré une flamme moins chaude.</p>' +
+        '<p>Mais l’hydrogène liquide est très peu dense : par litre de réservoir, le kérosène et les ergols stockables reprennent l’avantage. Les premiers étages misent sur la densité, les étages supérieurs sur l’Isp.</p>' +
+        '<p class="mute">Modèle idéal (gaz parfait, composition figée, valeurs de manuel arrondies). Les tables de référence donnent environ 389, 311, 300 et 289 s pour les quatre couples : les écarts restent de quelques pour cent et l’ordre est le même.</p>';
     };
     el.addEventListener('simchange', draw);
     draw();

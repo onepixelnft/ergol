@@ -191,5 +191,4 @@ A.LESSONS.push(
     ]
   }
 );
-A.LX = Object.fromEntries(A.LESSONS.map(l => [l.id, l]));
 }

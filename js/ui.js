@@ -348,6 +348,35 @@ A.render = () => {
 };
 A.go = h => { if (location.hash === h) A.render(); else location.hash = h; };
 
+const fitFx = () => {
+  const big = [...document.querySelectorAll('#view .fx.big, #view .fcard .fx')];
+  for (const n of big) {
+    n.style.fontSize = '';
+    for (let k = 0; k < 3; k++) {
+      const w = n.clientWidth - 8;
+      if (w <= 0 || n.scrollWidth <= n.clientWidth + 1) break;
+      const fs = parseFloat(getComputedStyle(n).fontSize);
+      const next = Math.max(12, Math.floor(fs * w / n.scrollWidth));
+      if (next >= fs) break;
+      n.style.fontSize = next + 'px';
+    }
+  }
+  const inl = [...document.querySelectorAll('#view .fx')].filter(n => !big.includes(n) && !n.parentElement.closest('.fx') && (n.querySelector('.sq,.fr') || n.style.fontSize));
+  inl.forEach(n => { n.style.fontSize = ''; });
+  const m = inl.map(n => {
+    const box = n.parentElement;
+    const cs = getComputedStyle(box);
+    const cw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return [n, n.getBoundingClientRect().width, cw, parseFloat(getComputedStyle(n).fontSize)];
+  });
+  for (const [n, w, cw, fs] of m) if (cw > 0 && w > cw + 1) n.style.fontSize = Math.max(11, Math.floor(fs * (cw - 4) / w)) + 'px';
+};
+let fitQ = 0;
+const fitSoon = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fitFx(); }); };
+new MutationObserver(ms => { if (ms.some(x => !(x.target.closest && x.target.closest('.readout')))) fitSoon(); }).observe(document.body, { childList: true, subtree: true });
+addEventListener('resize', fitSoon);
+if (document.fonts) document.fonts.ready.then(fitSoon);
+
 A.ui = { esc, $, $$, toast, icon, ring, bars, plot, fx, cssColor, answerHtml, niceTicks };
 A.Q = Q;
 }
