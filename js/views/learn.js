@@ -288,7 +288,7 @@ A.route('lecon', (el, id) => {
   if (!l) { A.go('#maths'); return; }
   const same = A.LESSONS.filter(x => x.mod === l.mod);
   const i = same.indexOf(l);
-  const back = { maths: ['#maths', 'Mathématiques'], thermo: ['#thermo', 'Thermo et fluides'], moteur: ['#moteur', 'Moteur-fusée'], simu: ['#labo', 'Labo de simulation'] }[l.mod];
+  const back = { maths: ['#maths', 'Mathématiques'], thermo: ['#thermo', 'Thermo et fluides'], moteur: ['#moteur', 'Moteur-fusée'], simu: ['#labo', 'Labo de programmation'] }[l.mod];
   const unit = A.UNITS.find(u => u.l.includes(l.id));
   el.innerHTML = '<div class="lesson"><p class="mute" style="margin:0"><a href="' + back[0] + '">' + back[1] + '</a> · leçon ' + (i + 1) + ' sur ' + same.length + '</p><h1>' + esc(l.t) + '</h1><p class="mute">' + esc(l.sum) + '</p>' +
     '<div class="panel body">' + l.body + '</div>' +

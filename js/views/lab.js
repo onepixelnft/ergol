@@ -67,7 +67,7 @@ function list(el) {
   const s = A.st;
   const total = A.LAB.length, done = labDone();
   let n = 0;
-  el.innerHTML = '<div class="head"><div><p class="mute crumb"><a href="#simuler">Simuler</a></p><h1>Labo de simulation</h1><p>Ici, tu écris toi-même de petits programmes qui simulent une chute, une fusée, une orbite ou une tuyère. Pas besoin de savoir programmer : chaque chapitre donne un programme presque complet, et tu remplaces les <code>???</code> par les bonnes lignes. Le code s’exécute dans ton navigateur. Chaque chapitre réussi te donne aussi la version Python, pour continuer sur ton ordinateur.</p></div>' + ring(done / total, 64, done + '/' + total) + '</div>' +
+  el.innerHTML = '<div class="head"><div>' + (s.settings.focus ? '' : '<p class="mute crumb"><a href="#simuler">Simuler</a></p>') + '<h1>Labo de programmation</h1><p>Ici, tu écris toi-même de petits programmes : traiter et envoyer les données de vol, simuler une chute, une fusée, une orbite ou une tuyère. Pas besoin de savoir programmer : chaque chapitre donne un programme presque complet, et tu remplaces les <code>???</code> par les bonnes lignes. Le code s’exécute dans ton navigateur. Chaque chapitre réussi te donne aussi la version Python, pour continuer sur ton ordinateur.</p></div>' + ring(done / total, 64, done + '/' + total) + '</div>' +
     A.LAB_PLAN.map(([title, ids]) => '<h3>' + esc(title) + '</h3><div class="lessons" style="margin-bottom:20px">' + ids.map(id => {
       if (isLesson(id)) {
         const l = A.LX[id];
@@ -84,7 +84,7 @@ function chapter(el, c) {
   const i = A.LAB.indexOf(c);
   const prev = A.LAB[i - 1], next = A.LAB[i + 1];
   const st = { hints: 0, solArmed: false, rstArmed: false, usedSol: false, escMode: false };
-  el.innerHTML = '<div class="labp"><p class="mute crumb"><a href="#simuler">Simuler</a> · <a href="#labo">Labo</a> · chapitre ' + (i + 1) + ' sur ' + A.LAB.length + '</p>' +
+  el.innerHTML = '<div class="labp"><p class="mute crumb">' + (s.settings.focus ? '' : '<a href="#simuler">Simuler</a> · ') + '<a href="#labo">Labo</a> · chapitre ' + (i + 1) + ' sur ' + A.LAB.length + '</p>' +
     '<h1>' + esc(c.t) + (s.done.lab[c.id] ? ' <span class="tag cy">réussi</span>' : '') + '</h1><p class="mute">' + esc(c.sum) + '</p>' +
     '<div class="panel body">' + c.intro + '</div>' +
     '<div class="panel task"><h3>Ta mission</h3>' + c.task + '<ol class="hints" id="hints"></ol></div>' +

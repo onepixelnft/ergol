@@ -21,7 +21,8 @@ A.route('bienvenue', (el, step) => {
       '<p class="lead">Une formule à la fois : tu la découvres, tu vois à quoi elle sert dans la vraie vie, puis tu réponds à trois questions en touchant la bonne réponse. Ensuite, elle revient dans tes révisions juste avant que tu l’oublies.</p>' +
       '<div class="feat"><div><b>' + A.ESSENTIAL.length + ' formules essentielles</b><span>On commence par la poussée, l’Isp, Newton et Tsiolkovski.</span></div>' +
       '<div><b>' + A.FORMULAS.length + ' formules en tout</b><span>Propulsion, mécanique, aérodynamique, thermodynamique, orbites, chimie des ergols.</span></div>' +
-      '<div><b>Rien à taper</b><span>Tu touches la bonne réponse. Quelques minutes de révision par jour suffisent.</span></div></div>' +
+      '<div><b>Rien à taper</b><span>Tu touches la bonne réponse. Quelques minutes de révision par jour suffisent.</span></div>' +
+      '<div><b>Programmer les données de vol</b><span>Un labo pour écrire pas à pas les programmes qui traitent et envoient les mesures d’une fusée.</span></div></div>' +
       '<div class="row"><button class="btn" id="startf" type="button">Apprendre ma première formule</button></div></div>';
     $('#startf', el).addEventListener('click', () => { A.st.onb = true; A.save(); A.go('#formule-' + first); });
     return;
@@ -128,6 +129,12 @@ function focusHome(el) {
   const f = nx && A.FX[nx];
   const cats = A.CATS.map(c => { const l = all.filter(x => x.cat === c.id); return { c, n: l.length, k: l.filter(x => A.learned(x.id)).length }; }).filter(x => x.n);
   const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const sec = A.LAB_PLAN.find(p => p[1].includes('l-debit'))[1];
+  const isDone = id => (id.startsWith('s-') ? !!s.done.lessons[id] : !!s.done.lab[id]);
+  const secDone = sec.filter(isDone).length, secNext = sec.find(id => !isDone(id));
+  const secT = id => (id.startsWith('s-') ? A.LX[id].t : A.LABX[id].t);
+  const prog = '<a class="panel lrow fprog" href="' + (secNext ? (secNext.startsWith('s-') ? '#lecon-' : '#labo-') + secNext : '#labo') + '">' + icon('code') +
+    '<span class="t"><b>Programmer les données de vol</b><span>' + (secNext ? (secDone ? 'Suite : ' : 'Pour commencer : ') + esc(secT(secNext)) : 'Section terminée : découvre la suite du labo') + '</span></span><span class="ok">' + secDone + '/' + sec.length + '</span></a>';
   el.innerHTML = '<div class="fhome">' +
     '<div class="panel fnext">' + (f
       ? '<p class="mute">' + (essGot < ess.length ? 'Formule essentielle ' + (essGot + 1) + ' sur ' + ess.length : 'Prochaine formule à apprendre') + '</p><div class="fx big">' + f.html + '</div><h2>' + esc(f.name) + '</h2><p class="mute">' + esc(f.use) + '</p><a class="btn" href="#formule-' + f.id + '">Apprendre cette formule</a>'
@@ -135,7 +142,7 @@ function focusHome(el) {
     '<div class="panel frev">' + ring(got / all.length, 96, got + '/' + all.length) +
       '<p><b>' + pl(got, 'formule') + ' ' + (got > 1 ? 'apprises' : 'apprise') + '</b><br><span class="mute">' + anch + ' bien ancrée' + (anch > 1 ? 's' : '') + ' en mémoire</span></p>' +
       (due.length ? '<a class="btn" href="#cartes">Réviser ' + pl(due.length, 'formule') + '</a>' : '<p class="mute">Aucune révision en attente.</p>') +
-      (got ? '<a class="btn ghost" href="#cartes-test">Me tester de mémoire</a>' : '') + '</div></div>' +
+      (got ? '<a class="btn ghost" href="#cartes-test">Me tester de mémoire</a>' : '') + '</div></div>' + prog +
     (hard.length ? '<div class="panel"><h3>À retravailler</h3><div class="lessons">' + hard.map(id => '<a class="lrow" href="#formule-' + id + '"><span class="t"><b>' + esc(A.FX[id].name) + '</b><span>maîtrise ' + A.mastery(id) + ' %</span></span><span class="warn">revoir</span></a>').join('') + '</div></div>' : '') +
     '<div class="panel"><h3>Les formules par domaine</h3><div class="fcats" id="fcats">' + cats.map(x => '<button type="button" class="fcat" data-c="' + x.c.id + '"><span>' + esc(x.c.n) + '</span><span class="bt"><i class="cy" style="width:' + (100 * x.k / x.n) + '%"></i></span><b>' + x.k + '/' + x.n + '</b></button>').join('') + '</div></div>';
   $('#fcats', el).addEventListener('click', e => {
@@ -152,7 +159,7 @@ function trajectory(el) {
   const bz = t => [0, 1].map(k => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]);
   const nx = A.nextStep();
   const cur = nx.u ? A.UNITS.indexOf(nx.u) : A.UNITS.length;
-  const short = ['Calcul', 'Forces', 'Cinématique', 'Poussée', 'Δv', 'Vol', 'Aéro', 'Énergie', 'Gaz', 'Fluides', 'Tuyère', 'Ergols', 'Orbite', 'Simuler'];
+  const short = ['Calcul', 'Forces', 'Cinématique', 'Poussée', 'Δv', 'Vol', 'Aéro', 'Énergie', 'Gaz', 'Fluides', 'Tuyère', 'Ergols', 'Données', 'Orbite', 'Simuler'];
   const n = A.UNITS.length;
   const full = W > 520;
   let nodes = '';
@@ -241,7 +248,7 @@ A.route('parcours', el => {
 A.route('stats', el => {
   const s = A.st;
   const studied = Object.keys(s.srs).filter(id => A.FX[id]);
-  const modNames = { formules: 'Formules', cartes: 'Flashcards', calcul: 'Calcul mental', manip: 'Manipulation', exercices: 'Exercices de formules', problemes: 'Problèmes', maths: 'Mathématiques', thermo: 'Thermo et fluides', moteur: 'Moteur-fusée', examens: 'Examens', labo: 'Labo de simulation', simu: 'Labo de simulation' };
+  const modNames = { formules: 'Formules', cartes: 'Flashcards', calcul: 'Calcul mental', manip: 'Manipulation', exercices: 'Exercices de formules', problemes: 'Problèmes', maths: 'Mathématiques', thermo: 'Thermo et fluides', moteur: 'Moteur-fusée', examens: 'Examens', labo: 'Labo de programmation', simu: 'Labo de programmation' };
   const modRows = Object.entries(s.cnt.mods).filter(([, v]) => v.ok + v.ko).map(([k, v]) => ({ l: modNames[k] || k, v: Math.round(100 * v.ok / (v.ok + v.ko)), t: Math.round(100 * v.ok / (v.ok + v.ko)) + ' % · ' + (v.ok + v.ko), c: 'cy' }));
   const days = [];
   for (let i = 29; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i); const k = A.dayKey(dt); days.push({ k, xp: (s.hist[k] || {}).xp || 0, l: dt.getDate() }); }
@@ -249,7 +256,7 @@ A.route('stats', el => {
   const hard = studied.slice().sort((a, b) => A.difficulty(b) - A.difficulty(a));
   const mastRows = A.FORMULAS.filter(f => s.srs[f.id]).sort((a, b) => A.mastery(a.id) - A.mastery(b.id));
   const fo = s.settings.focus;
-  const FOB = ['first', 'f10', 'ess', 'm5', 'm25', 'm60', 'allf', 'c100', 's3', 's7', 's30'];
+  const FOB = ['first', 'f10', 'ess', 'm5', 'm25', 'm60', 'allf', 'c100', 's3', 's7', 's30', 'code1', 'codeall'];
   const badges = fo ? A.BADGES.filter(b => FOB.includes(b.id)) : A.BADGES;
   const bestRows = A.MENTAL.flatMap(([c, n]) => [1, 2, 3, 4].map(l => s.mental.best[c + l] ? { l: n + ' · ' + A.LEVELS[l - 1], v: s.mental.best[c + l], t: s.mental.best[c + l] + ' pts' } : null)).filter(Boolean);
   el.innerHTML = '<div class="head"><div><h1>Ma progression</h1><p>Tes résultats, ta maîtrise de chaque formule et les notions à retravailler.</p></div><a class="btn ghost" href="#reglages">' + icon('gear') + 'Réglages</a></div>' +

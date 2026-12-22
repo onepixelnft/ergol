@@ -182,6 +182,729 @@ plt.show()`,
     learn: `<p>Le graphique est une droite qui passe par zéro : l’erreur est <b>proportionnelle</b> à <span class="fx">dt</span>. Divise le pas par 10, l’erreur est divisée par 10. On dit que la méthode d’Euler est « d’ordre 1 ».</p><p>Les logiciels professionnels utilisent des méthodes d’ordre plus élevé, comme Runge-Kutta 4. Avec elles, diviser le pas par 10 divise l’erreur par 10 000.</p>`
   },
   {
+    id: 'l-debit', part: 'donnees', lvl: 1, t: 'Le budget de télémesure',
+    sum: 'Calculer le débit et le volume des données qu’une fusée doit envoyer au sol.',
+    intro: `<p>Pendant le vol, l’ordinateur de bord lit ses capteurs plusieurs fois par seconde et envoie les mesures au sol par radio : c’est la <b>télémesure</b>. Avant de choisir la radio, on calcule le <b>débit</b> nécessaire, capteur par capteur :</p>
+<p class="fx big">D = n<sub>b</sub> · f<sub>e</sub></p>
+<p>Un capteur qui donne des mesures de 16 bits, 200 fois par seconde, produit 3 200 bit/s. On additionne tous les capteurs, puis on ajoute un surcoût pour les en-têtes des paquets : synchronisation, numéro, heure, code de contrôle.</p>
+<p>Nouveautés de JavaScript dans ce chapitre :</p>
+<ul><li><code>{ nom: "GPS", bits: 96, freq: 5 }</code> est un <b>objet</b> : plusieurs valeurs nommées. On lit une valeur avec <code>c.bits</code>.</li><li><code>[ … ]</code> est une <b>liste</b>. <code>for (const c of capteurs)</code> parcourt chacun de ses éléments.</li></ul>`,
+    task: `<p>Remplace les trois <code>???</code> : le débit de chaque capteur, le débit total avec 20 % de surcoût pour les paquets, puis le volume en <b>octets</b> pour 300 s de vol (1 octet = 8 bits).</p>`,
+    code: `const capteurs = [
+  { nom: "pression", bits: 24, freq: 50 },
+  { nom: "température", bits: 16, freq: 1 },
+  { nom: "accélération x", bits: 16, freq: 200 },
+  { nom: "accélération y", bits: 16, freq: 200 },
+  { nom: "accélération z", bits: 16, freq: 200 },
+  { nom: "GPS", bits: 96, freq: 5 }
+]
+const surcout = 0.2
+const duree = 300
+
+let total = 0
+let numero = 1
+for (const c of capteurs) {
+  const debit = ???
+  print(c.nom, ":", debit, "bit/s")
+  trace("débit (bit/s)", numero, debit)
+  total = total + debit
+  numero = numero + 1
+}
+
+const avecPaquets = ???
+const octets = ???
+
+print("Débit utile :", total, "bit/s")
+print("Avec les en-têtes :", avecPaquets, "bit/s")
+print("Volume pour", duree, "s :", octets, "octets")
+resultat("total", total)
+resultat("radio", avecPaquets)
+resultat("octets", octets)`,
+    sol: `const capteurs = [
+  { nom: "pression", bits: 24, freq: 50 },
+  { nom: "température", bits: 16, freq: 1 },
+  { nom: "accélération x", bits: 16, freq: 200 },
+  { nom: "accélération y", bits: 16, freq: 200 },
+  { nom: "accélération z", bits: 16, freq: 200 },
+  { nom: "GPS", bits: 96, freq: 5 }
+]
+const surcout = 0.2
+const duree = 300
+
+let total = 0
+let numero = 1
+for (const c of capteurs) {
+  const debit = c.bits * c.freq
+  print(c.nom, ":", debit, "bit/s")
+  trace("débit (bit/s)", numero, debit)
+  total = total + debit
+  numero = numero + 1
+}
+
+const avecPaquets = total * (1 + surcout)
+const octets = avecPaquets * duree / 8
+
+print("Débit utile :", total, "bit/s")
+print("Avec les en-têtes :", avecPaquets, "bit/s")
+print("Volume pour", duree, "s :", octets, "octets")
+resultat("total", total)
+resultat("radio", avecPaquets)
+resultat("octets", octets)`,
+    py: `capteurs = [
+    {"nom": "pression", "bits": 24, "freq": 50},
+    {"nom": "température", "bits": 16, "freq": 1},
+    {"nom": "accélération x", "bits": 16, "freq": 200},
+    {"nom": "accélération y", "bits": 16, "freq": 200},
+    {"nom": "accélération z", "bits": 16, "freq": 200},
+    {"nom": "GPS", "bits": 96, "freq": 5},
+]
+surcout = 0.2
+duree = 300
+
+total = 0
+for c in capteurs:
+    debit = c["bits"] * c["freq"]
+    print(c["nom"], ":", debit, "bit/s")
+    total = total + debit
+
+avec_paquets = total * (1 + surcout)
+octets = avec_paquets * duree / 8
+
+print("Débit utile :", total, "bit/s")
+print("Avec les en-têtes :", avec_paquets, "bit/s")
+print("Volume pour", duree, "s :", octets, "octets")`,
+    hints: ['Le débit d’un capteur : le nombre de bits d’une mesure, multiplié par le nombre de mesures par seconde.', 'const debit = c.bits * c.freq', 'Avec 20 % de plus : total * (1 + surcout). En octets : avecPaquets * duree / 8.'],
+    want: [['total', 1e-9, 'le débit utile', 'bit/s'], ['radio', 1e-9, 'le débit avec les en-têtes', 'bit/s'], ['octets', 1e-9, 'le volume', 'octets']],
+    plot: { x: 'capteur n°', y: 'débit (bit/s)' },
+    learn: `<p>Le total, environ 13,6 kbit/s avec les en-têtes, tient dans une petite liaison radio. Les trois accéléromètres représentent à eux seuls 85 % du débit : en pratique, on envoie au sol une version allégée, avec moins de mesures par seconde, et on garde tout sur la carte mémoire de bord. C’est la formule <span class="fx">D = N<sub>c</sub> · n<sub>b</sub> · f<sub>e</sub></span>, appliquée capteur par capteur.</p>`
+  },
+  {
+    id: 'l-capteur', part: 'donnees', lvl: 1, t: 'Des nombres bruts aux mesures',
+    sum: 'Convertir les valeurs lues par le convertisseur en tension, en pression, puis en altitude.',
+    intro: `<p>Un capteur de pression ne donne pas des pascals : il fournit une tension, que le <b>convertisseur analogique-numérique</b> transforme en un nombre entier N. Sur 12 bits, N va de 0 à 4 095.</p>
+<p>Le programme de bord remonte la chaîne :</p>
+<p class="fx big">U = N · V<sub>ref</sub> / 2<sup>n</sup> &nbsp;&nbsp; p = k · N + p<sub>z</sub> &nbsp;&nbsp; h = H · ln(p<sub>0</sub>/p)</p>
+<p>La première formule donne la tension, la deuxième applique l’<b>étalonnage</b> du capteur, la troisième transforme la pression en altitude.</p>
+<ul><li><code>bruts[i]</code> lit l’élément numéro i de la liste, en comptant à partir de 0 ; <code>bruts.length</code> donne le nombre d’éléments.</li><li><code>2 ** bits</code> calcule 2 puissance bits, et <code>log(x)</code> le logarithme népérien ln(x).</li></ul>`,
+    task: `<p>Une mesure par seconde a été enregistrée pendant 10 s. Complète la tension, la pression et l’altitude de chaque mesure.</p>`,
+    code: `const bits = 12
+const vref = 3.3
+const k = 25
+const pz = 10000
+const p0 = 101325
+const H = 8000
+
+const bruts = [3653, 3610, 3480, 3290, 3075, 2890, 2780, 2745, 2790, 2900]
+
+let hmax = 0
+for (let i = 0; i < bruts.length; i++) {
+  const N = bruts[i]
+  const tension = ???
+  const p = ???
+  const h = ???
+  print("t =", i, "s   N =", N, "  U =", tension, "V   p =", p, "Pa   h =", h, "m")
+  trace("altitude (m)", i, h)
+  hmax = max(hmax, h)
+  resultat("u", tension)
+}
+
+print("Altitude maximale :", hmax, "m")
+resultat("hmax", hmax)`,
+    sol: `const bits = 12
+const vref = 3.3
+const k = 25
+const pz = 10000
+const p0 = 101325
+const H = 8000
+
+const bruts = [3653, 3610, 3480, 3290, 3075, 2890, 2780, 2745, 2790, 2900]
+
+let hmax = 0
+for (let i = 0; i < bruts.length; i++) {
+  const N = bruts[i]
+  const tension = N * vref / 2 ** bits
+  const p = k * N + pz
+  const h = H * log(p0 / p)
+  print("t =", i, "s   N =", N, "  U =", tension, "V   p =", p, "Pa   h =", h, "m")
+  trace("altitude (m)", i, h)
+  hmax = max(hmax, h)
+  resultat("u", tension)
+}
+
+print("Altitude maximale :", hmax, "m")
+resultat("hmax", hmax)`,
+    py: `from math import log
+import matplotlib.pyplot as plt
+
+bits = 12
+vref = 3.3
+k = 25
+pz = 10000
+p0 = 101325
+H = 8000
+
+bruts = [3653, 3610, 3480, 3290, 3075, 2890, 2780, 2745, 2790, 2900]
+
+hmax = 0
+ts, hs = [], []
+for i in range(len(bruts)):
+    N = bruts[i]
+    tension = N * vref / 2 ** bits
+    p = k * N + pz
+    h = H * log(p0 / p)
+    print("t =", i, "s   N =", N, "  U =", tension, "V   p =", p, "Pa   h =", h, "m")
+    ts.append(i)
+    hs.append(h)
+    hmax = max(hmax, h)
+
+print("Altitude maximale :", hmax, "m")
+
+plt.plot(ts, hs, marker="o")
+plt.xlabel("t (s)")
+plt.ylabel("altitude (m)")
+plt.show()`,
+    hints: ['La tension : N multiplié par vref, divisé par 2 ** bits.', 'const p = k * N + pz', 'const h = H * log(p0 / p)'],
+    want: [['hmax', 1e-6, 'l’altitude maximale', 'm'], ['u', 1e-6, 'la tension de la dernière mesure', 'V']],
+    plot: { x: 't (s)', y: 'altitude (m)' },
+    learn: `<p>La première mesure donne exactement 101 325 Pa, soit 0 m : le capteur a été étalonné sur le pas de tir. L’altitude maximale, environ 2 030 m, est atteinte vers t = 7 s. Une marche du convertisseur vaut 25 Pa, soit environ 2 m d’altitude près du sol : c’est la <b>résolution</b> de cet altimètre. Pour faire mieux, on prend un convertisseur avec plus de bits.</p>`
+  },
+  {
+    id: 'l-lissage', part: 'donnees', lvl: 2, t: 'Lisser le bruit d’un capteur',
+    sum: 'Réduire le bruit des mesures avec une moyenne glissante, et mesurer le gain obtenu.',
+    intro: `<p>Toute mesure tremble un peu : c’est le <b>bruit</b>. Pour le réduire, on remplace chaque mesure par la moyenne de ses voisines : c’est une <b>moyenne glissante</b>. Avec n mesures, le bruit est divisé par environ √n :</p>
+<p class="fx big">σ<sub>moy</sub> = σ / √n</p>
+<p>Le programme fabrique d’abord des mesures d’altitude bruitées avec un générateur pseudo-aléatoire : <code>hasard()</code> donne un nombre entre 0 et 1, toujours la même suite à chaque exécution, pour que la vérification soit possible.</p>
+<ul><li><code>liste.push(x)</code> ajoute x à la fin d’une liste.</li><li><code>mesures.slice(a, b)</code> extrait les éléments de a jusqu’à b, b exclu.</li><li>Une <b>fonction</b> renvoie son résultat avec <code>return</code>.</li></ul>`,
+    task: `<p>Chaque point lissé est la moyenne de 9 mesures : la mesure elle-même, les 4 d’avant et les 4 d’après. Complète la fonction <code>moyenne</code>, puis l’écart au carré entre la courbe lissée et la vraie altitude. Le programme calcule ensuite le bruit avant et après lissage : l’écart quadratique moyen.</p>`,
+    code: `let graine = 42
+function hasard() {
+  graine = (graine * 16807) % 2147483647
+  return graine / 2147483647
+}
+
+const dt = 0.05
+const mesures = []
+const vraies = []
+for (let i = 0; i < 400; i++) {
+  const t = i * dt
+  const vraie = 150 * t - 4.905 * t * t
+  vraies.push(vraie)
+  mesures.push(vraie + 20 * (hasard() - 0.5))
+}
+
+function moyenne(liste) {
+  let somme = 0
+  for (const x of liste) somme = somme + x
+  return ???
+}
+
+let ecartBrut = 0
+let ecartLisse = 0
+let compte = 0
+for (let i = 4; i < mesures.length - 4; i++) {
+  const lisse = moyenne(mesures.slice(i - 4, i + 5))
+  ecartBrut = ecartBrut + (mesures[i] - vraies[i]) ** 2
+  ecartLisse = ???
+  compte = compte + 1
+  trace("mesure brute", i * dt, mesures[i])
+  trace("moyenne glissante", i * dt, lisse)
+}
+
+const bruitBrut = sqrt(ecartBrut / compte)
+const bruitLisse = sqrt(ecartLisse / compte)
+print("Bruit des mesures brutes :", bruitBrut, "m")
+print("Bruit après lissage :", bruitLisse, "m")
+print("Bruit divisé par", bruitBrut / bruitLisse)
+resultat("brut", bruitBrut)
+resultat("lisse", bruitLisse)`,
+    sol: `let graine = 42
+function hasard() {
+  graine = (graine * 16807) % 2147483647
+  return graine / 2147483647
+}
+
+const dt = 0.05
+const mesures = []
+const vraies = []
+for (let i = 0; i < 400; i++) {
+  const t = i * dt
+  const vraie = 150 * t - 4.905 * t * t
+  vraies.push(vraie)
+  mesures.push(vraie + 20 * (hasard() - 0.5))
+}
+
+function moyenne(liste) {
+  let somme = 0
+  for (const x of liste) somme = somme + x
+  return somme / liste.length
+}
+
+let ecartBrut = 0
+let ecartLisse = 0
+let compte = 0
+for (let i = 4; i < mesures.length - 4; i++) {
+  const lisse = moyenne(mesures.slice(i - 4, i + 5))
+  ecartBrut = ecartBrut + (mesures[i] - vraies[i]) ** 2
+  ecartLisse = ecartLisse + (lisse - vraies[i]) ** 2
+  compte = compte + 1
+  trace("mesure brute", i * dt, mesures[i])
+  trace("moyenne glissante", i * dt, lisse)
+}
+
+const bruitBrut = sqrt(ecartBrut / compte)
+const bruitLisse = sqrt(ecartLisse / compte)
+print("Bruit des mesures brutes :", bruitBrut, "m")
+print("Bruit après lissage :", bruitLisse, "m")
+print("Bruit divisé par", bruitBrut / bruitLisse)
+resultat("brut", bruitBrut)
+resultat("lisse", bruitLisse)`,
+    py: `from math import sqrt
+import matplotlib.pyplot as plt
+
+graine = 42
+def hasard():
+    global graine
+    graine = (graine * 16807) % 2147483647
+    return graine / 2147483647
+
+dt = 0.05
+mesures = []
+vraies = []
+for i in range(400):
+    t = i * dt
+    vraie = 150 * t - 4.905 * t * t
+    vraies.append(vraie)
+    mesures.append(vraie + 20 * (hasard() - 0.5))
+
+def moyenne(liste):
+    return sum(liste) / len(liste)
+
+ecart_brut = 0
+ecart_lisse = 0
+compte = 0
+ts, lisses = [], []
+for i in range(4, len(mesures) - 4):
+    lisse = moyenne(mesures[i - 4:i + 5])
+    ecart_brut = ecart_brut + (mesures[i] - vraies[i]) ** 2
+    ecart_lisse = ecart_lisse + (lisse - vraies[i]) ** 2
+    compte = compte + 1
+    ts.append(i * dt)
+    lisses.append(lisse)
+
+bruit_brut = sqrt(ecart_brut / compte)
+bruit_lisse = sqrt(ecart_lisse / compte)
+print("Bruit des mesures brutes :", bruit_brut, "m")
+print("Bruit après lissage :", bruit_lisse, "m")
+print("Bruit divisé par", bruit_brut / bruit_lisse)
+
+plt.plot([i * dt for i in range(400)], mesures, label="mesure brute")
+plt.plot(ts, lisses, label="moyenne glissante")
+plt.xlabel("t (s)")
+plt.ylabel("altitude (m)")
+plt.legend()
+plt.show()`,
+    hints: ['La moyenne : la somme divisée par le nombre d’éléments, liste.length.', 'return somme / liste.length', 'ecartLisse = ecartLisse + (lisse - vraies[i]) ** 2'],
+    want: [['brut', 1e-6, 'le bruit brut', 'm'], ['lisse', 1e-6, 'le bruit après lissage', 'm']],
+    plot: { x: 't (s)', y: 'altitude (m)' },
+    learn: `<p>Le bruit passe d’environ 5,5 m à environ 1,8 m : 3,1 fois moins, proche de √9 = 3, comme le prévoit σ/√n. Ici, la moyenne est <b>centrée</b> : elle utilise aussi des mesures futures. Un ordinateur de bord ne connaît que le passé, et sa moyenne décale la courbe d’une demi-fenêtre. Plus la fenêtre est longue, moins il reste de bruit, mais plus le retard grandit : c’est le compromis de tout filtrage.</p>`
+  },
+  {
+    id: 'l-detecte', part: 'donnees', lvl: 2, t: 'Détecter l’apogée en temps réel',
+    sum: 'Écrire la logique d’un ordinateur de bord qui reconnaît le sommet de la trajectoire malgré le bruit.',
+    intro: `<p>Au sommet de sa trajectoire, une fusée-sonde doit ouvrir son parachute. L’ordinateur de bord doit donc reconnaître l’<b>apogée</b> en direct, à partir de mesures bruitées, sans connaître la suite.</p>
+<p>Une méthode classique :</p>
+<ol><li>lisser les 10 dernières mesures ;</li><li>retenir l’altitude lissée la plus haute, h<sub>max</sub> ;</li><li>compter les mesures consécutives nettement sous h<sub>max</sub>, de plus de 3 m ;</li><li>déclarer l’apogée quand ce compteur atteint 5.</li></ol>
+<p>Exiger plusieurs mesures d’affilée évite qu’un seul pic de bruit déclenche une fausse détection.</p>
+<ul><li><code>fenetre.shift()</code> retire le premier élément d’une liste : la fenêtre glisse.</li><li><code>break</code> sort immédiatement de la boucle.</li><li><code>if … else if … else</code> enchaîne plusieurs cas.</li></ul>`,
+    task: `<p>Complète la condition « nettement sous le maximum » et la mise à jour du compteur.</p>`,
+    code: `let graine = 7
+function hasard() {
+  graine = (graine * 16807) % 2147483647
+  return graine / 2147483647
+}
+
+function moyenne(liste) {
+  let somme = 0
+  for (const x of liste) somme = somme + x
+  return somme / liste.length
+}
+
+const dt = 0.05
+const marge = 3
+const fenetre = []
+let hmax = -1000
+let compteur = 0
+let tDetection = -1
+
+for (let i = 0; i < 600; i++) {
+  const t = i * dt
+  const mesure = 150 * t - 4.905 * t * t + 20 * (hasard() - 0.5)
+  fenetre.push(mesure)
+  if (fenetre.length > 10) fenetre.shift()
+  const lisse = moyenne(fenetre)
+  trace("altitude lissée (m)", t, lisse)
+
+  if (lisse > hmax) {
+    hmax = lisse
+    compteur = 0
+  } else if (???) {
+    compteur = ???
+  } else {
+    compteur = 0
+  }
+
+  if (compteur >= 5) {
+    tDetection = t
+    break
+  }
+}
+
+print("Apogée détectée à t =", tDetection, "s")
+print("Altitude maximale lissée :", hmax, "m")
+print("Vraie apogée à t =", 150 / 9.81, "s")
+resultat("t", tDetection)
+resultat("hmax", hmax)`,
+    sol: `let graine = 7
+function hasard() {
+  graine = (graine * 16807) % 2147483647
+  return graine / 2147483647
+}
+
+function moyenne(liste) {
+  let somme = 0
+  for (const x of liste) somme = somme + x
+  return somme / liste.length
+}
+
+const dt = 0.05
+const marge = 3
+const fenetre = []
+let hmax = -1000
+let compteur = 0
+let tDetection = -1
+
+for (let i = 0; i < 600; i++) {
+  const t = i * dt
+  const mesure = 150 * t - 4.905 * t * t + 20 * (hasard() - 0.5)
+  fenetre.push(mesure)
+  if (fenetre.length > 10) fenetre.shift()
+  const lisse = moyenne(fenetre)
+  trace("altitude lissée (m)", t, lisse)
+
+  if (lisse > hmax) {
+    hmax = lisse
+    compteur = 0
+  } else if (lisse < hmax - marge) {
+    compteur = compteur + 1
+  } else {
+    compteur = 0
+  }
+
+  if (compteur >= 5) {
+    tDetection = t
+    break
+  }
+}
+
+print("Apogée détectée à t =", tDetection, "s")
+print("Altitude maximale lissée :", hmax, "m")
+print("Vraie apogée à t =", 150 / 9.81, "s")
+resultat("t", tDetection)
+resultat("hmax", hmax)`,
+    py: `graine = 7
+def hasard():
+    global graine
+    graine = (graine * 16807) % 2147483647
+    return graine / 2147483647
+
+def moyenne(liste):
+    return sum(liste) / len(liste)
+
+dt = 0.05
+marge = 3
+fenetre = []
+hmax = -1000
+compteur = 0
+t_detection = -1
+
+for i in range(600):
+    t = i * dt
+    mesure = 150 * t - 4.905 * t * t + 20 * (hasard() - 0.5)
+    fenetre.append(mesure)
+    if len(fenetre) > 10:
+        fenetre.pop(0)
+    lisse = moyenne(fenetre)
+
+    if lisse > hmax:
+        hmax = lisse
+        compteur = 0
+    elif lisse < hmax - marge:
+        compteur = compteur + 1
+    else:
+        compteur = 0
+
+    if compteur >= 5:
+        t_detection = t
+        break
+
+print("Apogée détectée à t =", t_detection, "s")
+print("Altitude maximale lissée :", hmax, "m")
+print("Vraie apogée à t =", 150 / 9.81, "s")`,
+    hints: ['« Nettement sous le maximum » : lisse < hmax - marge.', 'Dans ce cas, le compteur augmente de 1 : compteur = compteur + 1.'],
+    want: [['t', 1e-6, 'l’instant de détection', 's'], ['hmax', 1e-6, 'l’altitude maximale lissée', 'm']],
+    plot: { x: 't (s)', y: 'altitude (m)' },
+    learn: `<p>La vraie apogée a lieu à t = 150/9,81 ≈ 15,3 s. La détection arrive à 16,1 s, environ 0,8 s plus tard : c’est le prix de la sécurité contre le bruit. Les ordinateurs de vol réels combinent en plus l’accéléromètre et une minuterie de secours, pour ne jamais rater l’ouverture du parachute.</p>`
+  },
+  {
+    id: 'l-paquet', part: 'donnees', lvl: 3, t: 'Fabriquer un paquet de télémesure',
+    sum: 'Coder des mesures en octets, ajouter un code de contrôle, puis décoder et rejeter un paquet abîmé.',
+    intro: `<p>La radio transmet des <b>octets</b> : des nombres entiers de 0 à 255. Pour envoyer une altitude de 1 234,5 m, on la transforme d’abord en entier (12 345 décimètres), puis on la coupe en deux octets :</p>
+<p class="fx big">fort = ⌊x / 256⌋ &nbsp;&nbsp; faible = x mod 256 &nbsp;&nbsp; x = fort · 256 + faible</p>
+<p>Deux octets codent un entier de 0 à 65 535. Pour une vitesse qui peut être négative, on ajoute 32 768 avant de coder, et on le retire au décodage.</p>
+<p>Le paquet complet contient un octet de <b>synchronisation</b> (170) pour repérer le début, un numéro de paquet, les mesures, puis un <b>code de contrôle</b> : la somme des octets modulo 256. Si un octet est abîmé pendant le trajet, la somme ne correspond plus et le sol rejette le paquet.</p>
+<ul><li><code>floor(x)</code> arrondit vers le bas, <code>a % b</code> donne le reste de la division de a par b.</li><li><code>[a, ...liste]</code> crée une nouvelle liste : a, suivi de tous les éléments de <code>liste</code>.</li><li><code>!==</code> signifie « différent de », et <code>null</code> veut dire « rien ».</li></ul>`,
+    task: `<p>Complète les deux octets dans <code>versOctets</code>, puis la condition qui rejette un paquet dont le code de contrôle ne correspond pas.</p>`,
+    code: `function versOctets(entier) {
+  const fort = ???
+  const faible = ???
+  return [fort, faible]
+}
+
+function depuisOctets(fort, faible) {
+  return fort * 256 + faible
+}
+
+function controle(octets) {
+  let s = 0
+  for (const o of octets) s = s + o
+  return s % 256
+}
+
+function encoder(numero, altitude, vitesse) {
+  const a = round(altitude * 10)
+  const v = round(vitesse * 10) + 32768
+  const corps = [numero, ...versOctets(a), ...versOctets(v)]
+  return [170, ...corps, controle(corps)]
+}
+
+function decoder(paquet) {
+  if (paquet[0] !== 170) return null
+  const corps = paquet.slice(1, paquet.length - 1)
+  if (???) return null
+  return {
+    numero: corps[0],
+    altitude: depuisOctets(corps[1], corps[2]) / 10,
+    vitesse: (depuisOctets(corps[3], corps[4]) - 32768) / 10
+  }
+}
+
+const paquet = encoder(7, 1234.5, -56.7)
+print("Paquet envoyé :", paquet.join(" "))
+for (let i = 0; i < paquet.length; i++) trace("octets du paquet", i, paquet[i])
+
+const recu = decoder(paquet)
+print("Décodé : paquet", recu.numero, ", altitude", recu.altitude, "m, vitesse", recu.vitesse, "m/s")
+
+const abime = paquet.slice()
+abime[3] = abime[3] + 1
+const rejete = decoder(abime) === null
+print("Paquet abîmé :", rejete ? "rejeté" : "accepté, l'erreur est passée inaperçue")
+
+resultat("alt", recu.altitude)
+resultat("vit", recu.vitesse)
+resultat("controle", paquet[paquet.length - 1])
+resultat("rejet", rejete ? 1 : 0)`,
+    sol: `function versOctets(entier) {
+  const fort = floor(entier / 256)
+  const faible = entier % 256
+  return [fort, faible]
+}
+
+function depuisOctets(fort, faible) {
+  return fort * 256 + faible
+}
+
+function controle(octets) {
+  let s = 0
+  for (const o of octets) s = s + o
+  return s % 256
+}
+
+function encoder(numero, altitude, vitesse) {
+  const a = round(altitude * 10)
+  const v = round(vitesse * 10) + 32768
+  const corps = [numero, ...versOctets(a), ...versOctets(v)]
+  return [170, ...corps, controle(corps)]
+}
+
+function decoder(paquet) {
+  if (paquet[0] !== 170) return null
+  const corps = paquet.slice(1, paquet.length - 1)
+  if (controle(corps) !== paquet[paquet.length - 1]) return null
+  return {
+    numero: corps[0],
+    altitude: depuisOctets(corps[1], corps[2]) / 10,
+    vitesse: (depuisOctets(corps[3], corps[4]) - 32768) / 10
+  }
+}
+
+const paquet = encoder(7, 1234.5, -56.7)
+print("Paquet envoyé :", paquet.join(" "))
+for (let i = 0; i < paquet.length; i++) trace("octets du paquet", i, paquet[i])
+
+const recu = decoder(paquet)
+print("Décodé : paquet", recu.numero, ", altitude", recu.altitude, "m, vitesse", recu.vitesse, "m/s")
+
+const abime = paquet.slice()
+abime[3] = abime[3] + 1
+const rejete = decoder(abime) === null
+print("Paquet abîmé :", rejete ? "rejeté" : "accepté, l'erreur est passée inaperçue")
+
+resultat("alt", recu.altitude)
+resultat("vit", recu.vitesse)
+resultat("controle", paquet[paquet.length - 1])
+resultat("rejet", rejete ? 1 : 0)`,
+    py: `def vers_octets(entier):
+    return [entier // 256, entier % 256]
+
+def depuis_octets(fort, faible):
+    return fort * 256 + faible
+
+def controle(octets):
+    return sum(octets) % 256
+
+def encoder(numero, altitude, vitesse):
+    a = round(altitude * 10)
+    v = round(vitesse * 10) + 32768
+    corps = [numero] + vers_octets(a) + vers_octets(v)
+    return bytes([170] + corps + [controle(corps)])
+
+def decoder(paquet):
+    if paquet[0] != 170:
+        return None
+    corps = paquet[1:-1]
+    if controle(corps) != paquet[-1]:
+        return None
+    return {
+        "numero": corps[0],
+        "altitude": depuis_octets(corps[1], corps[2]) / 10,
+        "vitesse": (depuis_octets(corps[3], corps[4]) - 32768) / 10,
+    }
+
+paquet = encoder(7, 1234.5, -56.7)
+print("Paquet envoyé :", list(paquet))
+recu = decoder(paquet)
+print("Décodé :", recu)
+
+abime = bytearray(paquet)
+abime[3] = abime[3] + 1
+print("Paquet abîmé :", "rejeté" if decoder(abime) is None else "accepté")`,
+    hints: ['L’octet fort : floor(entier / 256). L’octet faible : le reste, entier % 256.', 'Pour vérifier, on recalcule controle(corps) et on le compare au dernier octet : paquet[paquet.length - 1].', 'if (controle(corps) !== paquet[paquet.length - 1]) return null'],
+    want: [['alt', 1e-9, 'l’altitude décodée', 'm'], ['vit', 1e-9, 'la vitesse décodée', 'm/s'], ['controle', 1e-9, 'le code de contrôle', ''], ['rejet', 1e-9, 'le rejet du paquet abîmé (1 si rejeté)', '']],
+    plot: { x: 'position dans le paquet', y: 'valeur de l’octet' },
+    learn: `<p>7 octets suffisent pour une altitude au décimètre près et une vitesse au décimètre par seconde près. Le code de contrôle par somme est simple mais imparfait : deux erreurs qui se compensent passent inaperçues. Les vraies liaisons utilisent un <b>CRC</b>, un calcul plus élaboré qui repère presque toutes les erreurs, et souvent des codes correcteurs qui réparent les octets abîmés. Les programmeurs écrivent aussi <code>x &gt;&gt; 8</code> et <code>x &amp; 255</code> : c’est la même chose que ⌊x / 256⌋ et x mod 256, avec des opérations directement sur les bits.</p>`
+  },
+  {
+    id: 'l-liaison', part: 'donnees', lvl: 3, t: 'Jusqu’où porte la radio ?',
+    sum: 'Faire le bilan de liaison en décibels et trouver la portée de la télémesure.',
+    intro: `<p>Le signal radio s’affaiblit avec la distance. Pour savoir jusqu’où la télémesure sera reçue, on fait un <b>bilan de liaison</b> en décibels : on additionne les gains et on retranche les pertes.</p>
+<p class="fx big">P<sub>r</sub> = P<sub>e</sub> + G<sub>e</sub> + G<sub>r</sub> − pertes − L<sub>el</sub></p>
+<p>Les puissances sont en <b>dBm</b> : 0 dBm = 1 mW et P(dBm) = 10·log<sub>10</sub>(P / 0,001 W). L’affaiblissement en espace libre vaut <span class="fx">L<sub>el</sub> = 20·log<sub>10</sub>(4πd/λ)</span>.</p>
+<p>Le récepteur a une <b>sensibilité</b> : la puissance la plus faible qu’il sait décoder. La <b>marge</b> est l’écart entre la puissance reçue et cette sensibilité. On garde au moins 10 dB de marge pour encaisser une antenne mal orientée ou des interférences.</p>
+<ul><li><code>log10(x)</code> est le logarithme décimal et <code>PI</code> vaut π.</li></ul>`,
+    task: `<p>Complète la puissance émise en dBm et l’affaiblissement en espace libre. La boucle teste toutes les distances de 1 à 300 km et retient la plus grande qui garde 10 dB de marge.</p>`,
+    code: `const f = 433e6
+const c = 299792458
+const Pe = 0.1
+const Ge = 0
+const Gr = 10
+const pertes = 3
+const sensibilite = -110
+const margeVoulue = 10
+
+const lam = c / f
+const PeDbm = ???
+let portee = 0
+
+for (let d = 1000; d <= 300000; d = d + 1000) {
+  const L = ???
+  const Pr = PeDbm + Ge + Gr - pertes - L
+  const marge = Pr - sensibilite
+  trace("marge (dB)", d / 1000, marge)
+  if (marge >= margeVoulue) portee = d
+}
+
+print("Longueur d'onde :", lam, "m")
+print("Puissance émise :", PeDbm, "dBm")
+print("Portée avec", margeVoulue, "dB de marge :", portee / 1000, "km")
+resultat("pe", PeDbm)
+resultat("portee", portee)`,
+    sol: `const f = 433e6
+const c = 299792458
+const Pe = 0.1
+const Ge = 0
+const Gr = 10
+const pertes = 3
+const sensibilite = -110
+const margeVoulue = 10
+
+const lam = c / f
+const PeDbm = 10 * log10(Pe / 0.001)
+let portee = 0
+
+for (let d = 1000; d <= 300000; d = d + 1000) {
+  const L = 20 * log10(4 * PI * d / lam)
+  const Pr = PeDbm + Ge + Gr - pertes - L
+  const marge = Pr - sensibilite
+  trace("marge (dB)", d / 1000, marge)
+  if (marge >= margeVoulue) portee = d
+}
+
+print("Longueur d'onde :", lam, "m")
+print("Puissance émise :", PeDbm, "dBm")
+print("Portée avec", margeVoulue, "dB de marge :", portee / 1000, "km")
+resultat("pe", PeDbm)
+resultat("portee", portee)`,
+    py: `from math import log10, pi
+import matplotlib.pyplot as plt
+
+f = 433e6
+c = 299792458
+Pe = 0.1
+Ge = 0
+Gr = 10
+pertes = 3
+sensibilite = -110
+marge_voulue = 10
+
+lam = c / f
+Pe_dbm = 10 * log10(Pe / 0.001)
+portee = 0
+ds, marges = [], []
+
+for d in range(1000, 300001, 1000):
+    L = 20 * log10(4 * pi * d / lam)
+    Pr = Pe_dbm + Ge + Gr - pertes - L
+    marge = Pr - sensibilite
+    ds.append(d / 1000)
+    marges.append(marge)
+    if marge >= marge_voulue:
+        portee = d
+
+print("Longueur d'onde :", lam, "m")
+print("Puissance émise :", Pe_dbm, "dBm")
+print("Portée avec", marge_voulue, "dB de marge :", portee / 1000, "km")
+
+plt.plot(ds, marges)
+plt.xlabel("distance (km)")
+plt.ylabel("marge (dB)")
+plt.show()`,
+    hints: ['P(dBm) = 10 × log10(P / 0,001) : const PeDbm = 10 * log10(Pe / 0.001)', 'const L = 20 * log10(4 * PI * d / lam)'],
+    want: [['pe', 1e-9, 'la puissance émise', 'dBm'], ['portee', 1e-9, 'la portée', 'm']],
+    plot: { x: 'distance (km)', y: 'marge (dB)' },
+    learn: `<p>Avec seulement 0,1 W, la portée dépasse 120 km. La courbe montre la règle à retenir : <b>doubler la distance coûte 6 dB</b>. Pour doubler la portée, il faut 4 fois plus de puissance, ou une antenne plus directive au sol, souvent plus simple. C’est exactement le même calcul pour les sondes interplanétaires, avec des antennes de 70 m et des récepteurs ultra-sensibles.</p>`
+  },
+  {
     id: 'l-allege', part: 'fusee', lvl: 2, t: 'Une fusée qui s’allège',
     sum: 'Poussée, gravité et masse qui diminue : la première vraie simulation de fusée.',
     intro: `<p>On simule une petite fusée-sonde qui monte à la verticale, sans air pour l’instant. À chaque pas de temps :</p>
@@ -1109,6 +1832,7 @@ A.LABX = Object.fromEntries(A.LAB.map(c => [c.id, c]));
 A.LAB_PLAN = [
   ['Avant de coder', ['s-methode']],
   ['Les bases', ['l-chute', 'l-pas']],
+  ['Programmer les données de vol', ['s-telemesure', 'l-debit', 'l-capteur', 'l-lissage', 'l-detecte', 's-radio', 'l-paquet', 'l-liaison']],
   ['Simuler une fusée-sonde', ['l-allege', 'l-trainee', 'l-apogee', 'l-2d', 'l-etages']],
   ['Orbites', ['l-orbite']],
   ['Moteur idéalisé', ['l-mach', 'l-isp']],

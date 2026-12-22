@@ -7,7 +7,7 @@ A.TOPICS = [
   ['poussee', 'Poussée'], ['masse', 'Masse et poids'], ['acceleration', 'Accélération'], ['vitesse', 'Vitesse'],
   ['gravite', 'Gravité'], ['trainee', 'Traînée'], ['mach', 'Nombre de Mach'], ['impulsion', 'Impulsion'],
   ['isp', 'Impulsion spécifique'], ['twr', 'Rapport poussée/poids'], ['deltav', 'Δv'], ['orbital', 'Mécanique orbitale'],
-  ['espace', 'Mouvement dans l’espace'], ['thermo', 'Thermo et fluides'], ['ergols', 'Choix des ergols']
+  ['espace', 'Mouvement dans l’espace'], ['thermo', 'Thermo et fluides'], ['ergols', 'Choix des ergols'], ['donnees', 'Données et télémesure']
 ];
 
 A.PROBLEMS = [
@@ -509,6 +509,40 @@ A.PROBLEMS = [
     }
   }
 ];
+A.PROBLEMS.push(
+  {
+    id: 'p-telemesure', topic: 'donnees', lvl: 2, t: 'Le budget de données d’une fusée-sonde',
+    gen: R => {
+      const N = R.pick([6, 8, 10, 12]), nb = R.pick([12, 16, 24]), fe = R.pick([50, 100, 200]), t = R.pick([300, 600, 900]);
+      const D = N * nb * fe, oct = D * t / 8, B = D / 4;
+      return {
+        ctx: `Une fusée-sonde lit ${N} voies de mesure codées sur ${nb} bits, ${fe} fois par seconde. Le vol et la descente sous parachute durent ${t} s.`,
+        steps: [
+          { q: 'Quel débit de télémesure faut-il, sans compter les en-têtes des paquets ?', a: D, u: 'bit/s', f: 'datarate', how: `D = N<sub>c</sub> × n<sub>b</sub> × f<sub>e</sub> = ${N} × ${nb} × ${fe} = ${f(D)} bit/s` },
+          { q: 'Quel volume de données faut-il stocker à bord, en octets ?', a: oct, u: 'octets', f: 'datavol', how: `Q = D × t = ${f(D)} × ${t} = ${f(D * t)} bits, soit ${f(oct)} octets après division par 8` },
+          { q: 'Avec un rapport signal sur bruit de 15, quelle largeur de bande minimale faut-il d’après Shannon ?', a: B, u: 'Hz', f: 'shannon', how: `C = B × log₂(1 + 15) = 4 × B. Il faut 4 × B ≥ ${f(D)} bit/s, donc B ≥ ${f(B)} Hz. En pratique, on garde une bonne marge.` }
+        ]
+      };
+    }
+  },
+  {
+    id: 'p-liaison', topic: 'donnees', lvl: 3, t: 'La télémesure arrivera-t-elle au sol ?',
+    gen: R => {
+      const fq = R.pick([433e6, 868e6, 2.2e9]), dkm = R.pick([5, 10, 20, 50]), Gr = R.pick([10, 20]);
+      const lab = { 433e6: '433 MHz', 868e6: '868 MHz', 2.2e9: '2,2 GHz' }[fq];
+      const d = dkm * 1000, lam = 299792458 / fq, L = 20 * Math.log10(4 * Math.PI * d / lam);
+      const Pr = 0.1 * 1 * Gr * (lam / (4 * Math.PI * d)) ** 2, dbm = 10 * Math.log10(Pr / 0.001);
+      return {
+        ctx: `Une fusée émet sa télémesure avec 0,1 W à ${lab}, par une antenne de gain 1. Au sol, l’antenne de réception a un gain de ${Gr}. La fusée se trouve à ${dkm} km.`,
+        steps: [
+          { q: 'Quelle est la longueur d’onde ?', a: lam, u: 'm', f: 'wavelength', how: `λ = c/f = 299 792 458 / ${f(fq)} = ${f(lam)} m` },
+          { q: 'Quel est l’affaiblissement en espace libre ?', a: L, u: 'dB', f: 'fspl', how: `L = 20 × log(4π × ${f(d)} / ${f(lam)}) = ${f(L)} dB` },
+          { q: 'Quelle puissance reçoit l’antenne du sol, en dBm ?', a: dbm, u: 'dBm', f: 'friis', how: `P<sub>r</sub> = P<sub>e</sub>·G<sub>e</sub>·G<sub>r</sub>·(λ/4πd)² = ${f(Pr)} W, soit 10 × log(P<sub>r</sub> / 0,001) = ${f(dbm)} dBm. En décibels : 20 dBm + 0 dB + ${f(10 * Math.log10(Gr))} dB − ${f(L)} dB. Un bon récepteur décode encore −110 dBm : la liaison passe largement.` }
+        ]
+      };
+    }
+  }
+);
 A.PX = Object.fromEntries(A.PROBLEMS.map(p => [p.id, p]));
 A.rng = {
   pick: a => a[Math.floor(Math.random() * a.length)],

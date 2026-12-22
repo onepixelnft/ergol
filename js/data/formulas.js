@@ -11,6 +11,7 @@ A.CATS = [
   { id: 'fluides', n: 'Mécanique des fluides' },
   { id: 'orbital', n: 'Mécanique orbitale' },
   { id: 'ergols', n: 'Chimie des ergols' },
+  { id: 'donnees', n: 'Données et télémesure' },
   { id: 'maths', n: 'Mathématiques' }
 ];
 
@@ -653,6 +654,125 @@ A.FORMULAS = [
     use: 'Calculer la poussée nécessaire pour quitter une orbite circulaire et partir sur l’ellipse qui mène à une orbite plus haute.',
     sens: 'On accélère au périgée pour allonger l’orbite jusqu’au rayon visé. Depuis l’orbite de l’ISS vers l’orbite géostationnaire : environ 2,4 km/s. Une seconde poussée à l’arrivée (≈ 1,5 km/s) rend l’orbite circulaire.',
     err: ['Oublier le « − 1 » : on calcule une variation de vitesse, pas une vitesse.', 'Utiliser des altitudes au lieu de rayons mesurés depuis le centre de la Terre.']
+  },
+  {
+    id: 'datarate', cat: 'donnees', lvl: 1, name: 'Débit de télémesure',
+    eq: 'Db = Ncap*nbit*fe', ex: { Ncap: 12, nbit: 16, fe: 100 },
+    use: 'Calculer combien de bits par seconde la fusée doit envoyer au sol pour transmettre toutes ses mesures.',
+    sens: 'Chaque capteur produit une mesure de n<sub>b</sub> bits, f<sub>e</sub> fois par seconde. 12 capteurs sur 16 bits à 100 Hz donnent 19 200 bit/s. En pratique, on ajoute 10 à 30 % pour les en-têtes, l’heure et les codes de contrôle des paquets.',
+    err: ['Confondre bits et octets : 1 octet = 8 bits.', 'Oublier une voie de mesure (l’heure, l’état des batteries…).']
+  },
+  {
+    id: 'datavol', cat: 'donnees', lvl: 1, name: 'Volume de données enregistrées',
+    eq: 'Qd = Db*t', v: { t: { r: [10, 7200] } }, ex: { Db: 19200, t: 600 },
+    use: 'Dimensionner la mémoire de bord, ou le temps nécessaire pour transmettre un fichier.',
+    sens: 'Un débit tenu pendant une durée donne un volume : 19 200 bit/s pendant 10 min font 11,5 millions de bits, soit environ 1,4 Mo. Pour obtenir des octets, on divise par 8.',
+    err: ['Oublier de diviser par 8 pour passer en octets.', 'Mélanger minutes et secondes.']
+  },
+  {
+    id: 'nyquist', cat: 'donnees', lvl: 2, name: 'Fréquence d’échantillonnage minimale',
+    eq: 'fe = 2*fmax', v: { fe: { n: 'Fréquence d’échantillonnage minimale' } }, ex: { fmax: 50 },
+    use: 'Choisir à quelle cadence lire un capteur pour ne rien perdre du phénomène mesuré.',
+    sens: 'C’est le théorème de Nyquist-Shannon : pour capturer une vibration de 50 Hz, il faut au moins 100 mesures par seconde. En dessous, le signal est déformé (repliement de spectre). On prend en pratique 5 à 10 fois f<sub>max</sub>.',
+    err: ['Échantillonner exactement à f<sub>max</sub> : on ne voit plus du tout la vibration.', 'Croire que la limite de Nyquist suffit en pratique : on garde une marge.']
+  },
+  {
+    id: 'adcres', cat: 'donnees', lvl: 2, name: 'Résolution d’un convertisseur analogique-numérique',
+    eq: 'qv = Vref/2^nadc', ex: { Vref: 3.3, nadc: 12 },
+    use: 'Savoir quelle plus petite variation de tension un capteur numérisé peut distinguer.',
+    sens: 'Un convertisseur de n bits découpe sa plage de tension en 2<sup>n</sup> marches. Sur 12 bits et 3,3 V : 4 096 marches de 0,8 mV. Chaque bit en plus divise la marche par 2.',
+    err: ['Écrire 2·n au lieu de 2<sup>n</sup>.', 'Oublier que la plage commence à 0 V et finit à V<sub>ref</sub>.']
+  },
+  {
+    id: 'calib', cat: 'donnees', lvl: 2, name: 'Étalonnage linéaire d’un capteur',
+    eq: 'pm = kc*Nadc + pz', ex: { kc: 25, Nadc: 3600, pz: 10000 },
+    use: 'Transformer la valeur brute lue par le convertisseur en une vraie grandeur physique, ici une pression.',
+    sens: 'Le capteur ne donne qu’un nombre entier N. L’étalonnage, mesuré au banc avec deux pressions connues, fournit la pente k et le décalage p<sub>z</sub>. Le programme de bord applique cette droite à chaque mesure : 25 × 3 600 + 10 000 = 100 000 Pa.',
+    err: ['Oublier le décalage p<sub>z</sub>.', 'Utiliser l’étalonnage d’un autre capteur : chaque capteur a le sien.']
+  },
+  {
+    id: 'noiseavg', cat: 'donnees', lvl: 3, name: 'Réduire le bruit en moyennant',
+    eq: 'sigm = sig/sqrt(nm)', ex: { sig: 4, nm: 16 },
+    use: 'Prévoir combien une moyenne de plusieurs mesures réduit le bruit d’un capteur.',
+    sens: 'Le bruit aléatoire se compense en partie : moyenner n mesures divise le bruit par √n. 16 mesures d’un altimètre à ±4 m donnent ±1 m. Mais la moyenne retarde aussi l’information : il faut attendre les n mesures.',
+    err: ['Diviser par n au lieu de √n.', 'Croire que la moyenne corrige une erreur systématique (un décalage) : elle ne réduit que le bruit aléatoire.']
+  },
+  {
+    id: 'altbaro', cat: 'donnees', lvl: 3, name: 'Altitude d’après la pression (altimètre)',
+    eq: 'h = H*ln(p0/p)', v: { h: { n: 'Altitude estimée', r: [0, 30000] }, p: { n: 'Pression mesurée', r: [1e4, 1e5] } }, ex: { H: 8000, p0: 101325, p: 50000 },
+    use: 'Calculer l’altitude d’une fusée à partir de son capteur de pression, comme le fait un altimètre de bord.',
+    sens: 'C’est l’atmosphère exponentielle retournée : p = p<sub>0</sub>·e<sup>−h/H</sup> donne h = H·ln(p<sub>0</sub>/p). À 50 000 Pa, la moitié de la pression au sol, on est vers 5,6 km. On mesure p<sub>0</sub> sur le pas de tir juste avant le lancement.',
+    err: ['Inverser p et p<sub>0</sub> : l’altitude devient négative.', 'Oublier que ce modèle simplifié s’écarte de quelques pour cent de l’atmosphère réelle.']
+  },
+  {
+    id: 'lightdelay', cat: 'donnees', lvl: 1, name: 'Délai de transmission radio',
+    eq: 't = d/c0', v: { t: { n: 'Délai de transmission', r: [1e-4, 1500] }, d: { n: 'Distance entre l’émetteur et le récepteur', r: [1e4, 4e11] } }, ex: { d: 2.25e11 },
+    use: 'Savoir combien de temps un message radio met à arriver, de la fusée, d’une sonde ou d’un rover.',
+    sens: 'Les ondes radio voyagent à la vitesse de la lumière, 300 000 km/s. Depuis la Lune : 1,3 s. Depuis Mars, entre 3 et 22 minutes : impossible de piloter un rover en direct, il doit se débrouiller seul.',
+    err: ['Oublier de convertir les kilomètres en mètres.', 'Oublier qu’un aller-retour (question puis réponse) prend deux fois ce temps.']
+  },
+  {
+    id: 'wavelength', cat: 'donnees', lvl: 1, name: 'Longueur d’onde d’une onde radio',
+    eq: 'lw = c0/fr', ex: { fr: 2.2e9 },
+    use: 'Relier la fréquence d’une liaison radio à la taille de son onde, qui fixe la taille des antennes.',
+    sens: 'En bande S (2,2 GHz), l’onde mesure 13,6 cm. Une antenne simple mesure environ une demi-longueur d’onde. Plus la fréquence est haute, plus les antennes sont petites et plus elles peuvent concentrer le signal.',
+    err: ['Oublier les puissances de 10 de « giga » (10⁹) et « méga » (10⁶).']
+  },
+  {
+    id: 'decibel', cat: 'donnees', lvl: 2, name: 'Rapport de puissances en décibels',
+    eq: 'GdB = 10*log(Pe2/Pe1)', ex: { Pe2: 100, Pe1: 1 },
+    use: 'Exprimer des rapports de puissance immenses avec de petits nombres qu’on additionne au lieu de multiplier.',
+    sens: 'Le décibel est un logarithme : +3 dB double la puissance, +10 dB la multiplie par 10, −20 dB la divise par 100. Un bilan de liaison radio n’est alors qu’une addition de gains et de pertes.',
+    err: ['Utiliser 20·log pour des puissances : 20·log sert aux tensions et aux amplitudes.', 'Additionner des watts et des décibels.']
+  },
+  {
+    id: 'fspl', cat: 'donnees', lvl: 3, name: 'Affaiblissement en espace libre',
+    eq: 'Lfs = 20*log(4*pi*d/lw)', v: { d: { n: 'Distance entre les antennes', r: [100, 4e8] } }, ex: { d: 100000, lw: 0.136 },
+    use: 'Calculer combien un signal radio s’affaiblit en se dispersant sur la distance, avant même tout obstacle.',
+    sens: 'Le signal s’étale sur une sphère de plus en plus grande : sa puissance décroît comme 1/d². En dB : doubler la distance coûte 6 dB. À 100 km en bande S, la perte est déjà d’environ 140 dB : le récepteur capte 10⁻¹⁴ de la puissance émise.',
+    err: ['Prendre 10·log au lieu de 20·log : le rapport est élevé au carré.', 'Mélanger kilomètres et mètres.']
+  },
+  {
+    id: 'friis', cat: 'donnees', lvl: 4, name: 'Équation de Friis (puissance reçue)',
+    eq: 'Prx = Ptx*Gt*Gr*(lw/(4*pi*d))^2', v: { d: { n: 'Distance entre les antennes', r: [1000, 4e8] } }, ex: { Ptx: 2, Gt: 2, Gr: 100, lw: 0.136, d: 100000 },
+    use: 'Prévoir la puissance qui arrive sur l’antenne du sol, pour savoir jusqu’où la télémesure sera reçue.',
+    sens: 'La puissance émise est concentrée par les antennes (gains G) puis diluée par la distance. 2 W émis, antennes de gains 2 et 100, 100 km : environ 4,7 × 10⁻¹² W reçus. Le récepteur doit dépasser son bruit avec une marge.',
+    err: ['Oublier le carré.', 'Mettre des gains en dB dans la formule linéaire.']
+  },
+  {
+    id: 'shannon', cat: 'donnees', lvl: 4, name: 'Débit maximal d’un canal (Shannon)',
+    eq: 'Cs = Bw*ln(1 + snr)/ln(2)', ex: { Bw: 100000, snr: 15 },
+    use: 'Connaître le débit maximal qu’une liaison radio peut transmettre sans erreur, selon sa bande et son rapport signal sur bruit.',
+    sens: 'C = B·log<sub>2</sub>(1 + S/N). Avec 100 kHz de bande et un signal 15 fois plus fort que le bruit : 400 000 bit/s au mieux. Doubler la bande double le débit ; doubler la puissance ne rajoute qu’environ 1 bit par hertz.',
+    err: ['Mettre S/N en décibels dans la formule : il faut le rapport sans unité.', 'Croire qu’on peut dépasser cette limite avec un meilleur codage : c’est un plafond.']
+  },
+  {
+    id: 'doppler', cat: 'donnees', lvl: 3, name: 'Décalage Doppler',
+    eq: 'dfr = fr*v/c0', v: { v: { n: 'Vitesse d’éloignement ou de rapprochement', r: [10, 11000] } }, ex: { fr: 2.2e9, v: 7500 },
+    use: 'Corriger la fréquence reçue d’un émetteur rapide, et mesurer sa vitesse grâce à ce décalage.',
+    sens: 'Un émetteur qui s’éloigne semble émettre plus grave, et plus aigu s’il se rapproche. À 7,5 km/s en bande S, le décalage atteint 55 kHz : la station sol doit suivre la fréquence. On s’en sert aussi pour mesurer la vitesse des sondes très précisément.',
+    err: ['Utiliser la vitesse totale au lieu de la vitesse le long de la ligne de visée.']
+  },
+  {
+    id: 'ohm', cat: 'donnees', lvl: 1, name: 'Loi d’Ohm',
+    eq: 'Uel = Rel*Iel', ex: { Rel: 220, Iel: 0.015 },
+    use: 'Relier tension, résistance et courant dans les circuits de l’avionique : capteurs, allumeurs, voyants.',
+    sens: 'Une résistance freine le courant : pour une même tension, plus R est grande, plus I est faible. 220 Ω parcourus par 15 mA : 3,3 V à leurs bornes.',
+    err: ['Oublier de convertir les milliampères en ampères.']
+  },
+  {
+    id: 'elecpower', cat: 'donnees', lvl: 1, name: 'Puissance électrique',
+    eq: 'Pw = Uel*Iel', v: { Pw: { n: 'Puissance électrique consommée', r: [0.01, 500] } }, ex: { Uel: 7.4, Iel: 0.5 },
+    use: 'Calculer ce que consomme un équipement de bord : ordinateur, émetteur radio, caméra.',
+    sens: 'Un émetteur alimenté en 7,4 V qui tire 0,5 A consomme 3,7 W. On additionne les puissances de tous les équipements pour dimensionner la batterie.',
+    err: ['Confondre la puissance (en W) et l’énergie (en J ou en Wh).']
+  },
+  {
+    id: 'autonomy', cat: 'donnees', lvl: 2, name: 'Autonomie d’une batterie',
+    eq: 't = Eb/Pw', v: { t: { n: 'Autonomie', r: [60, 1e5] }, Pw: { n: 'Puissance consommée', r: [0.5, 100] } }, ex: { Eb: 133200, Pw: 3.7 },
+    use: 'Vérifier que l’avionique tiendra pendant l’attente sur le pas de tir, le vol et la récupération.',
+    sens: 'Une batterie de 7,4 V et 5 A·h stocke 7,4 × 5 = 37 Wh, soit 37 × 3 600 = 133 200 J. À 3,7 W, elle tient 36 000 s, soit 10 heures. On garde une marge, car le froid réduit la capacité.',
+    err: ['Oublier de convertir les wattheures en joules (× 3 600).', 'Oublier l’attente avant le décollage, souvent plus longue que le vol.']
   }
 ];
 }

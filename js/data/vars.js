@@ -2,6 +2,7 @@
 const A = window.A = window.A || {};
 const N = [1, 1, -2, 0, 0], J = [1, 2, -2, 0, 0], PA = [1, -1, -2, 0, 0], MS = [0, 1, -1, 0, 0], MS2 = [0, 1, -2, 0, 0];
 const KG = [1, 0, 0, 0, 0], M = [0, 1, 0, 0, 0], S = [0, 0, 1, 0, 0], K = [0, 0, 0, 1, 0], ND = [0, 0, 0, 0, 0];
+const HZ = [0, 0, -1, 0, 0], OHM = [1, 2, -1, 0, 0];
 const M2 = [0, 2, 0, 0, 0], M3 = [0, 3, 0, 0, 0], KGS = [1, 0, -1, 0, 0], RHO = [1, -3, 0, 0, 0], JKGK = [0, 2, -2, -1, 0];
 
 A.V = {
@@ -110,8 +111,8 @@ A.V = {
   N0: { h: 'N<sub>0</sub>', n: 'Quantité initiale', u: 'sans unité', d: ND, r: [100, 10000] },
   k: { h: 'λ', i: 'k', n: 'Taux de décroissance', u: 's⁻¹', d: [0, 0, -1, 0, 0], r: [0.001, 0.5] },
   theta: { h: 'θ', i: 'theta', n: 'Angle (en degrés)', u: '°', d: ND, r: [5, 85] },
-  Zp: { h: 'Z', i: 'Z', n: 'Nombre de protons (numéro atomique)', u: 'sans unité', d: ND, r: [1, 54] },
-  Nneu: { h: 'N', i: 'Nn', n: 'Nombre de neutrons', u: 'sans unité', d: ND, r: [0, 78] },
+  Zp: { int: true, h: 'Z', i: 'Z', n: 'Nombre de protons (numéro atomique)', u: 'sans unité', d: ND, r: [1, 54] },
+  Nneu: { int: true, h: 'N', i: 'Nn', n: 'Nombre de neutrons', u: 'sans unité', d: ND, r: [0, 78] },
   Am: { h: 'A', i: 'A', n: 'Nombre de masse (protons + neutrons)', u: 'sans unité', d: ND, r: [1, 132] },
   na: { h: 'n<sub>1</sub>', i: 'n1', n: 'Nombre d’atomes de l’élément 1 dans la molécule', u: 'sans unité', d: ND, r: [1, 4] },
   Aa: { h: 'A<sub>1</sub>', i: 'A1', n: 'Nombre de masse de l’élément 1', u: 'sans unité', d: ND, r: [1, 16] },
@@ -147,6 +148,40 @@ A.V = {
   lam: { h: 'λ', i: 'lam', n: 'Rapport de charge utile', u: 'sans unité', d: ND, r: [0.005, 0.1] },
   mpl: { h: 'm<sub>u</sub>', i: 'mu', n: 'Masse de la charge utile', u: 'kg', d: KG, r: [100, 20000] },
   es: { h: 'ε<sub>s</sub>', i: 'es', n: 'Indice structural', u: 'sans unité', d: ND, r: [0.04, 0.2] },
-  ms: { h: 'm<sub>s</sub>', i: 'ms', n: 'Masse de la structure à vide', u: 'kg', d: KG, r: [300, 30000] }
+  ms: { h: 'm<sub>s</sub>', i: 'ms', n: 'Masse de la structure à vide', u: 'kg', d: KG, r: [300, 30000] },
+  Db: { h: 'D', i: 'D', n: 'Débit de données', u: 'bit/s', d: HZ, r: [100, 1e6] },
+  Ncap: { h: 'N<sub>c</sub>', i: 'Nc', n: 'Nombre de voies de mesure (capteurs)', u: 'sans unité', d: ND, r: [1, 32], int: true },
+  nbit: { h: 'n<sub>b</sub>', i: 'nb', n: 'Nombre de bits par mesure', u: 'bit', d: ND, r: [8, 24], int: true },
+  fe: { h: 'f<sub>e</sub>', i: 'fe', n: 'Fréquence d’échantillonnage', u: 'Hz', d: HZ, r: [1, 1000] },
+  fmax: { h: 'f<sub>max</sub>', i: 'fmax', n: 'Fréquence la plus haute du signal mesuré', u: 'Hz', d: HZ, r: [1, 500] },
+  Qd: { h: 'Q', i: 'Q', n: 'Volume de données', u: 'bit', d: ND, r: [1e4, 1e10] },
+  Vref: { h: 'V<sub>ref</sub>', i: 'Vref', n: 'Tension pleine échelle du convertisseur', u: 'V', d: J, r: [1, 5] },
+  qv: { h: 'q', i: 'q', n: 'Résolution : plus petit écart de tension mesurable', u: 'V', d: J, r: [1e-6, 0.02] },
+  nadc: { h: 'n', i: 'n', n: 'Nombre de bits du convertisseur', u: 'bit', d: ND, r: [8, 16], int: true },
+  Nadc: { h: 'N', i: 'N', n: 'Valeur brute lue par le convertisseur', u: 'sans unité', d: ND, r: [100, 4000], int: true },
+  kc: { h: 'k', i: 'k', n: 'Sensibilité : pression par unité brute', u: 'Pa', d: PA, r: [5, 40] },
+  pm: { h: 'p', i: 'p', n: 'Pression mesurée', u: 'Pa', d: PA, r: [1e4, 1.2e5] },
+  pz: { h: 'p<sub>z</sub>', i: 'pz', n: 'Décalage : pression lue pour N = 0', u: 'Pa', d: PA, r: [1000, 20000] },
+  sig: { h: 'σ', i: 'sigma', n: 'Bruit d’une mesure seule (écart type)', u: 'm', d: M, r: [0.5, 20] },
+  sigm: { h: 'σ<sub>moy</sub>', i: 'sm', n: 'Bruit de la moyenne', u: 'm', d: M, r: [0.05, 10] },
+  nm: { h: 'n', i: 'n', n: 'Nombre de mesures moyennées', u: 'sans unité', d: ND, r: [2, 100], int: true },
+  fr: { h: 'f', i: 'f', n: 'Fréquence de l’onde radio', u: 'Hz', d: HZ, r: [1e8, 3e10] },
+  lw: { h: 'λ', i: 'lam', n: 'Longueur d’onde', u: 'm', d: M, r: [0.01, 3] },
+  GdB: { h: 'G<sub>dB</sub>', i: 'GdB', n: 'Gain (ou perte si négatif) en décibels', u: 'dB', d: ND, r: [-40, 40] },
+  Pe1: { h: 'P<sub>1</sub>', i: 'P1', n: 'Puissance de départ', u: 'W', d: [1, 2, -3, 0, 0], r: [0.001, 100] },
+  Pe2: { h: 'P<sub>2</sub>', i: 'P2', n: 'Puissance d’arrivée', u: 'W', d: [1, 2, -3, 0, 0], r: [0.001, 100] },
+  Lfs: { h: 'L<sub>el</sub>', i: 'L', n: 'Affaiblissement en espace libre', u: 'dB', d: ND, r: [60, 250] },
+  Ptx: { h: 'P<sub>e</sub>', i: 'Pe', n: 'Puissance émise', u: 'W', d: [1, 2, -3, 0, 0], r: [0.01, 100] },
+  Prx: { h: 'P<sub>r</sub>', i: 'Pr', n: 'Puissance reçue', u: 'W', d: [1, 2, -3, 0, 0], r: [1e-18, 1e-6] },
+  Gt: { h: 'G<sub>e</sub>', i: 'Ge', n: 'Gain de l’antenne d’émission (sans unité)', u: 'sans unité', d: ND, r: [1, 100] },
+  Gr: { h: 'G<sub>r</sub>', i: 'Gr', n: 'Gain de l’antenne de réception (sans unité)', u: 'sans unité', d: ND, r: [1, 1e4] },
+  Bw: { h: 'B', i: 'B', n: 'Largeur de bande du canal', u: 'Hz', d: HZ, r: [1e3, 1e7] },
+  Cs: { h: 'C', i: 'C', n: 'Débit maximal possible du canal', u: 'bit/s', d: HZ, r: [1e3, 1e8] },
+  snr: { h: 'S/N', i: 'SN', n: 'Rapport signal sur bruit (en puissance, sans unité)', u: 'sans unité', d: ND, r: [0.5, 1000] },
+  dfr: { h: 'Δf', i: 'df', n: 'Décalage Doppler', u: 'Hz', d: HZ, r: [1, 3e5] },
+  Uel: { h: 'U', i: 'U', n: 'Tension électrique', u: 'V', d: J, r: [1, 30] },
+  Rel: { h: 'R', i: 'R', n: 'Résistance électrique', u: 'Ω', d: OHM, r: [1, 1000] },
+  Iel: { h: 'I', i: 'I', n: 'Intensité du courant', u: 'A', d: HZ, r: [0.01, 5] },
+  Eb: { h: 'E', i: 'E', n: 'Énergie stockée dans la batterie', u: 'J', d: J, r: [1e3, 1e6] }
 };
 }

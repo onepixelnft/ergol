@@ -372,6 +372,76 @@ A.USES = {
   hohmann: [
     ['Vers l’orbite géostationnaire', 'Depuis 400 km (r₁ = 6 778 km) vers r₂ = 42 164 km : première poussée ≈ 2,4 km/s.'],
     ['Remonter la station spatiale', 'Pour passer de 400 à 410 km, la poussée n’est que d’environ 3 m/s : les petits moteurs suffisent.']
+  ],
+  datarate: [
+    ['Fusée-sonde étudiante', '8 voies (pression, 3 accélérations, 3 rotations, température) sur 16 bits à 50 Hz : 8 × 16 × 50 = 6 400 bit/s, qu’une petite radio transmet sans peine.'],
+    ['Et la vidéo ?', 'Une vidéo HD compressée demande environ 5 000 000 bit/s, près de 800 fois plus. On l’enregistre à bord, et on n’envoie au sol qu’une image dégradée.']
+  ],
+  datavol: [
+    ['Carte mémoire de bord', '6 400 bit/s pendant 2 h (attente sur le pas de tir et vol) : 46 millions de bits, soit environ 5,8 Mo.'],
+    ['Images de Mars', 'Un orbiteur qui transmet à 2 Mbit/s pendant 8 h envoie 5,8 × 10¹⁰ bits, environ 7,2 Go par jour.']
+  ],
+  nyquist: [
+    ['Vibrations du moteur', 'Pour étudier des vibrations jusqu’à 2 000 Hz, il faut au moins 4 000 mesures par seconde. On en prend souvent 10 000 ou plus.'],
+    ['Altitude', 'L’altitude d’une fusée-sonde change lentement : 10 à 20 mesures par seconde suffisent.']
+  ],
+  adcres: [
+    ['Carte Arduino', '10 bits sur 5 V : 1 024 marches de 4,9 mV chacune.'],
+    ['Convertisseur 16 bits', '16 bits sur 3,3 V : 65 536 marches d’environ 50 µV, 64 fois plus fin qu’un convertisseur 10 bits sur la même plage.']
+  ],
+  calib: [
+    ['Deux points d’étalonnage', 'Au banc : N = 1 000 pour 35 000 Pa et N = 3 600 pour 100 000 Pa. Pente k = 65 000 / 2 600 = 25 Pa par unité, puis p<sub>z</sub> = 35 000 − 25 × 1 000 = 10 000 Pa.'],
+    ['Sonde de température', 'Même principe : une droite mesurée dans la glace fondante (0 °C) et dans l’eau bouillante (100 °C) convertit le nombre brut en degrés.']
+  ],
+  noiseavg: [
+    ['Altimètre', 'Une mesure seule tremble de ±2 m. La moyenne de 4 mesures ne tremble plus que de ±1 m.'],
+    ['Astrophotographie', 'Empiler 100 photos du même ciel divise le bruit par 10 : des galaxies invisibles sur une seule image apparaissent.']
+  ],
+  altbaro: [
+    ['Apogée d’une fusée-sonde', 'p<sub>0</sub> = 101 325 Pa au sol, 89 900 Pa au sommet : h = 8 000 × ln(101 325 / 89 900) ≈ 957 m.'],
+    ['Avion de ligne', 'À 11 000 m, la pression vaut environ 22 600 Pa. Le modèle donne 12 000 m : environ 9 % d’écart, car l’air réel se refroidit avec l’altitude.']
+  ],
+  lightdelay: [
+    ['La Lune', '384 400 km : 1,28 s. Les conversations avec les astronautes d’Apollo avaient près de 3 s de blanc entre question et réponse.'],
+    ['Mars', 'Entre 55 et 400 millions de km : de 3 à 22 minutes. Les rovers martiens conduisent seuls entre deux séries d’ordres.'],
+    ['Satellite géostationnaire', '36 000 km : 0,12 s par trajet. Un appel téléphonique par satellite a environ 0,5 s de délai aller-retour.']
+  ],
+  wavelength: [
+    ['Bande S', '2,2 GHz, la fréquence classique de la télémesure : λ ≈ 13,6 cm.'],
+    ['Radio FM', '100 MHz : λ = 3 m. D’où les longues antennes des autoradios d’autrefois.'],
+    ['Bande Ka', '32 GHz, utilisée pour les sondes lointaines : λ ≈ 9,4 mm. Des ondes courtes permettent des faisceaux très étroits.']
+  ],
+  decibel: [
+    ['Doubler la puissance', '10 × log(2) ≈ 3 dB. Passer un émetteur de 1 W à 2 W ne rapporte que 3 dB.'],
+    ['Câble d’antenne', 'Une perte de 30 dB ne laisse passer qu’un millième de la puissance : on garde les câbles courts.']
+  ],
+  fspl: [
+    ['Fusée-sonde à 10 km', 'À 433 MHz (λ = 0,69 m) : 20 × log(4π × 10 000 / 0,69) ≈ 105 dB de perte.'],
+    ['Depuis Mars', 'En bande X (8,4 GHz, λ = 3,6 cm) à 2,25 × 10¹¹ m : environ 278 dB. Le signal arrive 10²⁷ fois plus faible qu’il n’est parti.']
+  ],
+  friis: [
+    ['Télémesure de fusée-sonde', '0,1 W à 433 MHz, antennes de gains 1 et 10, à 20 km : environ 7,6 × 10⁻¹² W reçus, soit −81 dBm. Un bon petit récepteur capte des signaux plus de 1 000 fois plus faibles.'],
+    ['Écouter les sondes lointaines', 'Le réseau d’antennes de l’espace lointain utilise des paraboles de 34 à 70 m : leur gain dépasse 10⁷ et compense en partie l’immense distance.']
+  ],
+  shannon: [
+    ['Signal noyé dans le bruit', 'Avec S/N = 1, le bruit est aussi fort que le signal : C = B, soit 1 bit par hertz de bande au maximum.'],
+    ['Wi-Fi', '20 MHz de bande et S/N = 1 000 : C ≈ 20 × 10⁶ × log₂(1 001) ≈ 200 Mbit/s au maximum.']
+  ],
+  doppler: [
+    ['Satellite en orbite basse', 'À 7,5 km/s, un émetteur radioamateur à 437 MHz se décale jusqu’à environ ±10 kHz pendant un passage : il faut ajuster la fréquence.'],
+    ['Mesurer la vitesse d’une sonde', 'En mesurant ce décalage à une fraction de hertz près, on connaît la vitesse d’une sonde lointaine au millimètre par seconde près.']
+  ],
+  ohm: [
+    ['Voyant lumineux', 'Pour limiter le courant d’une LED à 15 mA quand il reste 3 V à absorber : R = 3 / 0,015 = 200 Ω.'],
+    ['Lire la tension d’une batterie', 'Une batterie de 8,4 V et un convertisseur limité à 3,3 V : 20 kΩ et 10 kΩ en série laissent passer 8,4 / 30 000 = 0,28 mA, et la seconde résistance ne voit que 10 000 × 0,00028 = 2,8 V.']
+  ],
+  elecpower: [
+    ['Ordinateur de bord', 'Un petit microcontrôleur sous 3,3 V qui tire 50 mA consomme 0,165 W.'],
+    ['Émetteur radio', 'Un émetteur qui rayonne 1 W en consomme souvent 3 W : son rendement tourne autour de 30 %.']
+  ],
+  autonomy: [
+    ['Petite batterie', '3,7 V et 2 A·h : 7,4 Wh, soit 26 640 J. À 0,5 W, elle tient 53 280 s, presque 15 h.'],
+    ['Satellite à l’ombre', 'En orbite basse, un satellite passe environ 35 min à l’ombre de la Terre à chaque tour. Pour 100 W consommés, la batterie doit fournir 210 000 J (58 Wh) à chaque passage.']
   ]
 };
 }

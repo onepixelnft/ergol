@@ -14,6 +14,7 @@ A.UNITS = [
   { id: 'fluides', n: 'Mécanique des fluides', d: 'Débits, continuité, Bernoulli, viscosité, compressibilité.', f: ['density', 'pressure', 'massflow', 'volflow', 'continuity', 'bernoulli', 'hydro', 'reynolds'], l: ['t-debits', 't-viscosite', 't-compressibilite'], p: ['p-conduite', 'p-reservoir-fond'] },
   { id: 'tuyere', n: 'Chambre et tuyère', d: 'Combustion, détente isentropique, écoulement supersonique.', f: ['thrustp', 'arearatio', 'cstar', 'cf', 'mixture', 'isentropic', 'stagnation'], l: ['e-chambre', 'e-tuyere', 't-supersonique', 'e-refroidissement'], p: ['p-tuyere-altitude', 'p-detente'] },
   { id: 'ergols', n: 'Chimie des ergols', d: 'Protons, neutrons, masse molaire, énergie de combustion : comment choisir les meilleurs ergols.', f: ['massnum', 'molar', 'moles', 'reacenth', 'specen', 'vemax', 'ofstoich', 'bulkrho', 'densimp', 'velratio', 'veideal', 'ionv', 'emc2'], l: ['c-atomes', 'c-combustion', 'c-choix'], p: ['p-eau', 'p-methane', 'p-choix'] },
+  { id: 'donnees', n: 'Données et télémesure', d: 'Capteurs, conversion, débit, paquets et radio : comment une fusée envoie ses mesures au sol, et comment le programmer.', f: ['datarate', 'datavol', 'nyquist', 'adcres', 'calib', 'noiseavg', 'altbaro', 'lightdelay', 'wavelength', 'decibel', 'fspl', 'friis', 'shannon', 'doppler', 'ohm', 'elecpower', 'autonomy'], l: ['s-telemesure', 's-radio'], p: ['p-telemesure', 'p-liaison'], s: ['l-debit', 'l-capteur', 'l-lissage', 'l-detecte', 'l-paquet', 'l-liaison'] },
   { id: 'orbite', n: 'Mécanique orbitale', d: 'Gravitation, vitesse orbitale, libération, période, vis-viva.', f: ['gravitation', 'gmu', 'centripetal', 'vcirc', 'vesc', 'period', 'visviva', 'hohmann'], l: ['m-trigo', 'm-matrices'], p: ['p-iss', 'p-liberation', 'p-geo', 'p-hohmann'] },
   { id: 'simu', n: 'Simuler sur ordinateur', d: 'Coder tes propres simulations de chute, de fusée, d’orbite et de tuyère, puis passer à Python.', f: ['rocketacc', 'drag', 'tsiolkovsky', 'vcirc'], l: ['s-methode', 's-python', 's-outils'], p: [], s: ['l-chute', 'l-pas', 'l-allege', 'l-trainee', 'l-apogee', 'l-2d', 'l-etages', 'l-orbite', 'l-mach', 'l-isp'] }
 ];
@@ -26,10 +27,10 @@ const examPerfect = s => s.exams.some(e => e.n >= 10 && e.score === e.n);
 
 A.ESSENTIAL = ['thrust', 'isp', 'impulse', 'tsiolkovsky', 'newton', 'accel', 'velocity', 'position', 'torricelli', 'weight', 'kinetic', 'rocketacc', 'twr', 'drag', 'mach', 'density', 'pressure', 'sound'];
 A.BADGES = [
-  { id: 'code1', n: 'Premier programme', d: 'Réussir un premier chapitre du labo de simulation.', test: s => Object.keys(s.done.lab || {}).length >= 1 },
-  { id: 'codeall', n: 'Ingénieur numérique', d: 'Réussir tous les chapitres du labo de simulation.', test: s => A.LAB && Object.keys(s.done.lab || {}).length >= A.LAB.length },
+  { id: 'code1', n: 'Premier programme', d: 'Réussir un premier chapitre du labo de programmation.', test: s => Object.keys(s.done.lab || {}).length >= 1 },
+  { id: 'codeall', n: 'Ingénieur numérique', d: 'Réussir tous les chapitres du labo de programmation.', test: s => A.LAB && Object.keys(s.done.lab || {}).length >= A.LAB.length },
   { id: 'first', n: 'Allumage', d: 'Répondre correctement à une première question.', test: s => s.cnt.ok >= 1 },
-  { id: 'f10', n: 'Bibliothécaire', d: 'Étudier 10 formules différentes.', test: s => Object.keys(s.srs).length >= 10 },
+  { id: 'f10', n: 'Bibliothécaire', d: 'Étudier 10 formules différentes.', test: s => Object.values(s.srs).filter(r => r.ok + r.ko).length >= 10 },
   { id: 'ess', n: 'Les essentielles', d: 'Apprendre les ' + A.ESSENTIAL.length + ' formules essentielles.', test: s => A.ESSENTIAL.every(id => s.srs[id] && s.srs[id].ok + s.srs[id].ko) },
   { id: 'allf', n: 'Formulaire complet', d: 'Apprendre toutes les formules.', test: s => A.FORMULAS.every(f => s.srs[f.id] && s.srs[f.id].ok + s.srs[f.id].ko) },
   { id: 'm5', n: 'Mémoire de vol', d: 'Ancrer 5 formules (intervalle de révision ≥ 3 jours).', test: s => mastered(s, 5) },

@@ -91,6 +91,51 @@ plt.show()</pre>
       { q: 'À quoi sert une analyse de Monte-Carlo ?', o: ['Estimer la dispersion des résultats en relançant la simulation avec des paramètres tirés au hasard', 'Calculer une seule trajectoire exacte', 'Accélérer le calcul', 'Remplacer les essais en vol'], a: 0, w: 'On obtient une distribution de résultats, par exemple une zone de retombée probable.' },
       { q: 'Quel type d’outil calcule la température et la composition des gaz de combustion ?', o: ['Un code d’équilibre chimique comme CEA', 'Un logiciel de dessin', 'Un tableur de budget', 'Un code d’orbite comme GMAT'], a: 0, w: 'CEA résout l’équilibre chimique des produits de combustion.' }
     ]
+  },
+  {
+    id: 's-telemesure', mod: 'simu', lvl: 1, t: 'Comment une fusée envoie ses données',
+    sum: 'Capteurs, conversion, ordinateur de bord, paquets, radio et station sol : la chaîne de la télémesure.',
+    body: `<p>Une fusée est aussi un ordinateur volant. Pendant tout le vol, elle mesure, enregistre et envoie au sol ce qui se passe à bord : c’est la <b>télémesure</b>. Sans elle, personne ne pourrait comprendre un échec.</p>
+<h4>La chaîne de mesure</h4>
+<ol><li><b>Capteur</b> : il transforme une grandeur physique (pression, accélération, température) en tension électrique.</li><li><b>Convertisseur analogique-numérique</b> : il transforme cette tension en nombre entier, des dizaines ou des centaines de fois par seconde.</li><li><b>Ordinateur de bord</b> : il applique l’étalonnage, filtre le bruit, prend des décisions (ouvrir le parachute) et range les mesures dans des <b>paquets</b>.</li><li><b>Émetteur radio</b> : il envoie les paquets au sol.</li><li><b>Station sol</b> : elle reçoit, vérifie, décode et affiche les courbes en direct, et enregistre tout.</li></ol>
+<h4>Les formules de la chaîne</h4>
+<ul><li>Échantillonnage : au moins <span class="fx">f<sub>e</sub> = 2·f<sub>max</sub></span> (Nyquist), en pratique 5 à 10 fois plus.</li><li>Résolution : <span class="fx">q = V<sub>ref</sub> / 2<sup>n</sup></span>.</li><li>Étalonnage : <span class="fx">p = k·N + p<sub>z</sub></span>.</li><li>Débit : <span class="fx">D = N<sub>c</sub> · n<sub>b</sub> · f<sub>e</sub></span>, et volume <span class="fx">Q = D·t</span>.</li><li>Bruit : moyenner n mesures le divise par √n.</li></ul>
+<h4>Les paquets</h4>
+<p>Les mesures voyagent par paquets d’octets : un mot de synchronisation pour repérer le début, un numéro pour savoir si un paquet manque, l’heure de bord, les mesures, puis un code de contrôle. Le sol rejette les paquets abîmés. Les agences spatiales suivent des formats communs, définis par le CCSDS, le comité international pour les systèmes de données spatiales.</p>
+<h4>Bord et sol</h4>
+<p>La radio n’a pas toujours le débit pour tout envoyer, et elle peut être coupée. On envoie au sol l’essentiel, et on enregistre tout à bord, dans une mémoire protégée qu’on récupère après le vol.</p>`,
+    quiz: [
+      { q: 'Un capteur mesure des vibrations jusqu’à 500 Hz. Quelle fréquence d’échantillonnage minimale faut-il, en Hz ?', n: 1000, tol: 1e-6, w: 'Nyquist : f<sub>e</sub> = 2 × 500 = 1 000 Hz au minimum.' },
+      { q: '10 voies de 16 bits lues 100 fois par seconde produisent combien de bit/s ?', n: 16000, tol: 1e-6, w: '10 × 16 × 100 = 16 000 bit/s.' },
+      { q: 'À quoi sert le numéro de chaque paquet ?', o: ['À chiffrer les données', 'À repérer les paquets perdus ou en double', 'À augmenter le débit'], a: 1, w: 'Si le numéro saute de 41 à 43, le paquet 42 a été perdu.' },
+      { q: 'Pourquoi enregistre-t-on aussi les mesures à bord ?', o: ['La radio n’a pas le débit pour tout envoyer et peut être coupée', 'Pour alléger la fusée', 'Parce que la radio est interdite pendant le vol'], a: 0, w: 'La mémoire de bord garde tout, même ce que la radio n’a pas pu transmettre.' },
+      { q: 'Moyenner 25 mesures divise le bruit par combien ?', n: 5, tol: 1e-6, w: '√25 = 5.' }
+    ]
+  },
+  {
+    id: 's-radio', mod: 'simu', lvl: 2, t: 'Ondes radio, décibels et bilan de liaison',
+    sum: 'Longueur d’onde, décibels, équation de Friis, débit maximal de Shannon, délai et effet Doppler.',
+    body: `<p>Pour envoyer ses données, la fusée utilise des <b>ondes radio</b> : des ondes électromagnétiques, comme la lumière, qui voyagent à 300 000 km/s.</p>
+<h4>Fréquence et longueur d’onde</h4>
+<p class="fx big">λ = c / f</p>
+<p>La télémesure des lanceurs utilise souvent la bande S, autour de 2,2 GHz (λ ≈ 13,6 cm). Les fusées amateurs utilisent souvent 433 MHz ou 868 MHz. Plus la fréquence est élevée, plus les antennes sont petites et plus elles peuvent concentrer le signal.</p>
+<h4>Les décibels</h4>
+<p>Les puissances radio s’étalent sur d’énormes plages, de quelques watts émis à 10<sup>−15</sup> W reçus. On les exprime en décibels : <span class="fx">G<sub>dB</sub> = 10·log(P<sub>2</sub>/P<sub>1</sub>)</span>. +3 dB double la puissance, +10 dB la multiplie par 10. Le dBm compare une puissance à 1 mW : 0 dBm = 1 mW, 20 dBm = 100 mW, −100 dBm = 10<sup>−13</sup> W.</p>
+<h4>Le bilan de liaison</h4>
+<p>Le signal s’étale sur une sphère qui grandit : sa puissance décroît comme 1/d². L’équation de Friis donne la puissance reçue :</p>
+<p class="fx big">P<sub>r</sub> = P<sub>e</sub> · G<sub>e</sub> · G<sub>r</sub> · (λ / 4πd)²</p>
+<p>En décibels, tout devient une addition : P<sub>r</sub> = P<sub>e</sub> + G<sub>e</sub> + G<sub>r</sub> − L<sub>el</sub> − pertes. Si la puissance reçue dépasse la sensibilité du récepteur avec une bonne marge, la liaison fonctionne.</p>
+<h4>Le débit maximal</h4>
+<p>Claude Shannon a montré qu’un canal de largeur B et de rapport signal sur bruit S/N ne peut pas transmettre sans erreur plus de <span class="fx">C = B·log<sub>2</sub>(1 + S/N)</span> bits par seconde. Une sonde lointaine, dont le signal arrive très faible, transmet donc lentement.</p>
+<h4>Le temps et le mouvement</h4>
+<ul><li>Délai : <span class="fx">t = d/c</span>, soit 1,3 s depuis la Lune et jusqu’à 22 min depuis Mars.</li><li>Effet Doppler : un émetteur rapide décale sa fréquence de <span class="fx">Δf = f·v/c</span>. La station sol doit suivre ce décalage, et peut en déduire la vitesse.</li></ul>`,
+    quiz: [
+      { q: 'Quelle est la longueur d’onde d’une radio à 433 MHz, en m ?', n: 0.6924, tol: 0.01, w: 'λ = 3 × 10⁸ / (433 × 10⁶) ≈ 0,69 m.' },
+      { q: 'Un amplificateur fait passer la puissance de 1 W à 10 W. Quel est son gain en dB ?', n: 10, tol: 1e-6, w: '10 × log(10) = 10 dB.' },
+      { q: 'Quand la distance double, la puissance reçue est…', o: ['divisée par 2', 'divisée par 4', 'inchangée', 'multipliée par 2'], a: 1, w: 'Elle décroît comme 1/d² : 4 fois moins, soit −6 dB.' },
+      { q: 'Combien vaut 20 dBm, en watts ?', n: 0.1, tol: 1e-6, w: '20 dBm = 10² mW = 100 mW = 0,1 W.' },
+      { q: 'Pourquoi une sonde lointaine transmet-elle lentement ?', o: ['Son émetteur est en panne', 'Son signal arrive très faible : le rapport signal sur bruit limite le débit', 'Les ondes ralentissent dans l’espace'], a: 1, w: 'C = B·log₂(1 + S/N) : un S/N très faible donne un débit faible.' }
+    ]
   }
 );
 }

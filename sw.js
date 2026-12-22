@@ -1,4 +1,4 @@
-const CACHE = 'ergol-v4';
+const CACHE = 'ergol-v5';
 const FILES = [
   './',
   'index.html',

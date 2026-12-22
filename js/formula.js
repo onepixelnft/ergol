@@ -47,6 +47,7 @@ function sample(f, nice = false) {
       const [lo, hi] = f.vd[k].r;
       let x = E.rlog(lo, hi);
       if (nice) x = E.sig(x, 2);
+      if (f.vd[k].int) x = Math.min(hi, Math.max(lo, Math.round(x)));
       env[k] = x;
     }
     let y;

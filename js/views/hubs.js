@@ -41,7 +41,7 @@ A.route('simuler', el => {
   const s = A.st;
   const done = A.labDone();
   el.innerHTML = head('Simuler', 'Observer la physique en action, puis apprendre à écrire tes propres simulations.') +
-    '<a class="panel labfeat" href="#labo">' + icon('code') + '<div><h2>Labo de simulation</h2><p>Apprends à coder une simulation de fusée, d’orbite et de tuyère, pas à pas, sans savoir programmer au départ. Tu repars avec la version Python pour ton ordinateur.</p><div class="tfoot">' + bar(done, A.LAB.length) + '</div></div><span class="btn">' + (done ? 'Continuer' : 'Commencer') + '</span></a>' +
+    '<a class="panel labfeat" href="#labo">' + icon('code') + '<div><h2>Labo de programmation</h2><p>Apprends à programmer le traitement et l’envoi des données de vol, puis à simuler une fusée, une orbite et une tuyère, pas à pas, sans savoir programmer au départ. Tu repars avec la version Python pour ton ordinateur.</p><div class="tfoot">' + bar(done, A.LAB.length) + '</div></div><span class="btn">' + (done ? 'Continuer' : 'Commencer') + '</span></a>' +
     '<h2 style="margin-top:26px">Expériences interactives</h2><p class="mute" style="margin-top:-6px">Bouge les curseurs et observe ce qui change.</p>' +
     '<div class="grid">' + A.SIMS.map(x => '<a class="tile" href="#sim-' + x.id + '">' + icon('orbit') + '<h3>' + esc(x.n) + '</h3><p>' + esc(x.d) + '</p>' + (s.done.sims[x.id] ? '<p style="color:var(--cy);margin-top:6px">explorée</p>' : '') + '</a>').join('') + '</div>';
 });

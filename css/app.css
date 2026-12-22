@@ -368,6 +368,8 @@ body.focus #nav .full,body:not(.focus) #nav .fo{display:none}
 .fnext .btn{margin-top:10px}
 .frev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:26px 20px}
 .frev p{margin:0}
+.fprog{margin:0 0 16px}
+.fprog .ic{width:30px;height:30px;color:var(--cy);flex:none}
 .fcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .fcat{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:10px;align-items:center;width:100%;padding:12px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:left;cursor:pointer;font:15px var(--fbody)}
 .fcat:hover{border-color:var(--cy)}
