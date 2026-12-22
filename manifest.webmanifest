@@ -1,0 +1,25 @@
+{
+  "name": "Ergol, école de propulsion",
+  "short_name": "Ergol",
+  "description": "Apprendre la propulsion spatiale : formules, calcul mental, exercices corrigés, simulations et labo de programmation.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./#tableau",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060a1c",
+  "theme_color": "#060a1c",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Réviser mes formules", "url": "./#cartes" },
+    { "name": "Calcul mental", "url": "./#calcul" },
+    { "name": "Labo de simulation", "url": "./#labo" }
+  ]
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergol, école de propulsion</title>
+<meta name="claude:search" content="Plateforme d’apprentissage interactive de la propulsion spatiale et des moteurs-fusées à ergols liquides, sur fond bleu nuit étoilé avec des accents cyan et violets. On y apprend les formules par cœur avec des flashcards à répétition espacée, on s’entraîne au calcul mental chronométré, à isoler des variables, à résoudre des problèmes corrigés pas à pas et à passer des examens. Comprend des simulations de fusée, d’orbite et de Mach, un schéma interactif de moteur, des cours de maths et de thermodynamique, un labo pour apprendre à coder ses propres simulations de fusée, d’orbite et de tuyère en JavaScript puis en Python, un professeur intégré, de l’XP, des niveaux et des badges.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#060a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ergol">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="Apprendre la propulsion spatiale : formules, calcul mental, exercices corrigés, simulations et labo de programmation.">
+</head>
+<body>
+<div id="app">
+  <aside id="nav" aria-label="Navigation principale">
+    <a class="brand" href="#tableau">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46d9ec"/><stop offset="1" stop-color="#9d80ff"/></linearGradient></defs><circle cx="20" cy="20" r="18" fill="none" stroke="url(#bg1)" stroke-width="2"/><path d="M14 9h12v8l-3 4 5 11H12l5-11-3-4z" fill="#0b1231" stroke="#e9eeff" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 33q4 6 8 0" fill="#ff9160"/></svg>
+      <span><b>ERGOL</b><small>école de propulsion</small></span>
+    </a>
+    <a class="nl" href="#tableau" data-ic="home">Accueil</a>
+    <a class="nl" href="#parcours" data-ic="path">Mon parcours</a>
+    <a class="nl" href="#apprendre" data-ic="sigma" data-also="formules formule fiche maths thermo moteur lecon">Apprendre</a>
+    <a class="nl" href="#entrainer" data-ic="bolt" data-also="cartes calcul manip problemes probleme examens examen">S’entraîner</a>
+    <a class="nl" href="#simuler" data-ic="orbit" data-also="simulations sim labo">Simuler</a>
+    <a class="nl" href="#prof" data-ic="chat">Professeur</a>
+    <a class="nl" href="#stats" data-ic="stats" data-also="reglages">Ma progression</a>
+    <button class="nl inst" id="install" type="button" data-ic="install" hidden>Installer l’application</button>
+  </aside>
+  <div id="main">
+    <claude-header id="top">
+      <button id="menu" class="btn ghost sm" type="button" aria-label="Ouvrir le menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <a class="lv" href="#stats" id="lvbox"></a>
+      <span class="grow"></span>
+      <a class="pill fl" href="#stats" id="streak"></a>
+      <a class="pill" href="#tableau" id="daily"></a>
+    </claude-header>
+    <main id="view" class="view"><p class="mute">Chargement de l’école de propulsion…</p></main>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="js/engine.js"></script>
+<script src="js/data/vars.js"></script>
+<script src="js/data/formulas.js"></script>
+<script src="js/data/usages.js"></script>
+<script src="js/formula.js"></script>
+<script src="js/data/lessons-math.js"></script>
+<script src="js/data/lessons-thermo.js"></script>
+<script src="js/data/lessons-simu.js"></script>
+<script src="js/data/lessons-engine.js"></script>
+<script src="js/data/lab.js"></script>
+<script src="js/data/problems.js"></script>
+<script src="js/data/path.js"></script>
+<script src="js/store.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views/home.js"></script>
+<script src="js/views/learn.js"></script>
+<script src="js/views/train.js"></script>
+<script src="js/views/engine.js"></script>
+<script src="js/views/sims.js"></script>
+<script src="js/views/tutor.js"></script>
+<script src="js/views/lab.js"></script>
+<script src="js/views/hubs.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
