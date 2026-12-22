@@ -328,6 +328,7 @@ A.render = () => {
   const old = cleanup;
   cleanup = [];
   old.forEach(fn => { try { fn(); } catch (e) {} });
+  document.body.classList.toggle('focus', !!A.st.settings.focus);
   let h = location.hash.replace(/^#/, '');
   if (!A.st.onb && !h.startsWith('bienvenue')) h = 'bienvenue';
   if (!h) h = 'tableau';

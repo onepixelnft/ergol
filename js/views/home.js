@@ -5,8 +5,9 @@ const E = A.E;
 
 A.drawTop = () => {
   const L = A.level(), s = A.st, d = A.today(), g = s.settings;
-  const dp = Math.min(1, (Math.min(1, d.xp / g.goal) + Math.min(1, d.cards / g.cards) + Math.min(1, d.ex / g.ex)) / 3);
-  $('#lvbox').innerHTML = ring(L.pct, 40, L.lvl) + '<span class="lvt"><b>' + A.RANKS[s.rank] + '</b><span class="xpbar"><i style="width:' + (L.pct * 100).toFixed(1) + '%"></i></span><span class="mute" style="font-size:12px">' + s.xp + ' XP · niveau ' + L.lvl + '</span></span>';
+  const dp = g.focus ? Math.min(1, (Math.min(1, d.xp / g.goal) + Math.min(1, d.cards / g.cards)) / 2) : Math.min(1, (Math.min(1, d.xp / g.goal) + Math.min(1, d.cards / g.cards) + Math.min(1, d.ex / g.ex)) / 3);
+  const got = A.FORMULAS.filter(f => A.learned(f.id)).length;
+  $('#lvbox').innerHTML = ring(L.pct, 40, L.lvl) + '<span class="lvt"><b>' + (g.focus ? got + '/' + A.FORMULAS.length + ' formules' : A.RANKS[s.rank]) + '</b><span class="xpbar"><i style="width:' + (L.pct * 100).toFixed(1) + '%"></i></span><span class="mute" style="font-size:12px">' + s.xp + ' XP · niveau ' + L.lvl + '</span></span>';
   $('#streak').innerHTML = icon('flame') + A.streakNow() + ' j';
   $('#streak').title = 'Série de jours consécutifs (record : ' + s.streak.best + ')';
   $('#daily').innerHTML = ring(dp, 26) + 'Objectifs ' + Math.round(dp * 100) + ' %';
@@ -14,6 +15,17 @@ A.drawTop = () => {
 
 A.route('bienvenue', (el, step) => {
   const st = A.onbState || (A.onbState = { math: null, phys: null, answers: [], i: 0 });
+  if (A.st.settings.focus && (!step || step === '0')) {
+    const first = A.nextFormula() || A.essentialOrder()[0];
+    el.innerHTML = '<div class="onb"><h1>Apprends les formules de la propulsion spatiale par cœur</h1>' +
+      '<p class="lead">Une formule à la fois : tu la découvres, tu vois à quoi elle sert dans la vraie vie, puis tu réponds à trois questions en touchant la bonne réponse. Ensuite, elle revient dans tes révisions juste avant que tu l’oublies.</p>' +
+      '<div class="feat"><div><b>' + A.ESSENTIAL.length + ' formules essentielles</b><span>On commence par la poussée, l’Isp, Newton et Tsiolkovski.</span></div>' +
+      '<div><b>' + A.FORMULAS.length + ' formules en tout</b><span>Propulsion, mécanique, aérodynamique, thermodynamique, orbites, chimie des ergols.</span></div>' +
+      '<div><b>Rien à taper</b><span>Tu touches la bonne réponse. Quelques minutes de révision par jour suffisent.</span></div></div>' +
+      '<div class="row"><button class="btn" id="startf" type="button">Apprendre ma première formule</button></div></div>';
+    $('#startf', el).addEventListener('click', () => { A.st.onb = true; A.save(); A.go('#formule-' + first); });
+    return;
+  }
   if (!step || step === '0') {
     el.innerHTML = `<div class="onb">
 <h1>Apprends la propulsion spatiale, formule après formule</h1>
@@ -107,6 +119,33 @@ A.route('bienvenue', (el, step) => {
   }
 });
 
+function focusHome(el) {
+  const s = A.st, due = A.dueList(), nx = A.nextFormula(), all = A.FORMULAS;
+  const got = all.filter(f => A.learned(f.id)).length;
+  const ess = A.essentialOrder(), essGot = ess.filter(A.learned).length;
+  const anch = all.filter(f => { const r = s.srs[f.id]; return r && r.ok + r.ko && r.i >= 3; }).length;
+  const hard = all.map(f => f.id).filter(id => A.learned(id) && s.srs[id].ko > 0 && A.mastery(id) < 60).sort((a, b) => A.difficulty(b) - A.difficulty(a)).slice(0, 5);
+  const f = nx && A.FX[nx];
+  const cats = A.CATS.map(c => { const l = all.filter(x => x.cat === c.id); return { c, n: l.length, k: l.filter(x => A.learned(x.id)).length }; }).filter(x => x.n);
+  const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  el.innerHTML = '<div class="fhome">' +
+    '<div class="panel fnext">' + (f
+      ? '<p class="mute">' + (essGot < ess.length ? 'Formule essentielle ' + (essGot + 1) + ' sur ' + ess.length : 'Prochaine formule à apprendre') + '</p><div class="fx big">' + f.html + '</div><h2>' + esc(f.name) + '</h2><p class="mute">' + esc(f.use) + '</p><a class="btn" href="#formule-' + f.id + '">Apprendre cette formule</a>'
+      : '<h2>Toutes les formules sont apprises</h2><p class="mute">Bravo ! Continue tes révisions pour les garder en mémoire.</p>') + '</div>' +
+    '<div class="panel frev">' + ring(got / all.length, 96, got + '/' + all.length) +
+      '<p><b>' + pl(got, 'formule') + ' ' + (got > 1 ? 'apprises' : 'apprise') + '</b><br><span class="mute">' + anch + ' bien ancrée' + (anch > 1 ? 's' : '') + ' en mémoire</span></p>' +
+      (due.length ? '<a class="btn" href="#cartes">Réviser ' + pl(due.length, 'formule') + '</a>' : '<p class="mute">Aucune révision en attente.</p>') +
+      (got ? '<a class="btn ghost" href="#cartes-test">Me tester de mémoire</a>' : '') + '</div></div>' +
+    (hard.length ? '<div class="panel"><h3>À retravailler</h3><div class="lessons">' + hard.map(id => '<a class="lrow" href="#formule-' + id + '"><span class="t"><b>' + esc(A.FX[id].name) + '</b><span>maîtrise ' + A.mastery(id) + ' %</span></span><span class="warn">revoir</span></a>').join('') + '</div></div>' : '') +
+    '<div class="panel"><h3>Les formules par domaine</h3><div class="fcats" id="fcats">' + cats.map(x => '<button type="button" class="fcat" data-c="' + x.c.id + '"><span>' + esc(x.c.n) + '</span><span class="bt"><i class="cy" style="width:' + (100 * x.k / x.n) + '%"></i></span><b>' + x.k + '/' + x.n + '</b></button>').join('') + '</div></div>';
+  $('#fcats', el).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    A.libState = { q: '', cat: b.dataset.c, all: true };
+    A.go('#formules');
+  });
+}
+
 function trajectory(el) {
   const W = el.clientWidth || 700, H = Math.max(320, Math.min(420, W * 0.56));
   const P = [[W * 0.07, H * 0.86], [W * 0.2, H * 0.3], [W * 0.55, H * 0.2], [W * 0.95, H * 0.22]];
@@ -154,6 +193,7 @@ function trajectory(el) {
 }
 
 A.route('tableau', el => {
+  if (A.st.settings.focus) { focusHome(el); return; }
   const s = A.st, L = A.level(), nx = A.nextStep(), due = A.dueList();
   const d = s.daily, g = s.settings, today = d.day === A.dayKey();
   const goal = (lab, v, t) => '<div class="goal"><span>' + lab + '</span><span class="bt"><i class="cy" style="width:' + Math.min(100, 100 * v / t) + '%"></i></span><span>' + Math.min(v, t) + '/' + t + '</span></div>';
@@ -208,6 +248,9 @@ A.route('stats', el => {
   const mx = Math.max(10, ...days.map(x => x.xp));
   const hard = studied.slice().sort((a, b) => A.difficulty(b) - A.difficulty(a));
   const mastRows = A.FORMULAS.filter(f => s.srs[f.id]).sort((a, b) => A.mastery(a.id) - A.mastery(b.id));
+  const fo = s.settings.focus;
+  const FOB = ['first', 'f10', 'ess', 'm5', 'm25', 'm60', 'allf', 'c100', 's3', 's7', 's30'];
+  const badges = fo ? A.BADGES.filter(b => FOB.includes(b.id)) : A.BADGES;
   const bestRows = A.MENTAL.flatMap(([c, n]) => [1, 2, 3, 4].map(l => s.mental.best[c + l] ? { l: n + ' · ' + A.LEVELS[l - 1], v: s.mental.best[c + l], t: s.mental.best[c + l] + ' pts' } : null)).filter(Boolean);
   el.innerHTML = '<div class="head"><div><h1>Ma progression</h1><p>Tes résultats, ta maîtrise de chaque formule et les notions à retravailler.</p></div><a class="btn ghost" href="#reglages">' + icon('gear') + 'Réglages</a></div>' +
     '<div class="panel kpis"><div class="kpi"><b>' + s.xp + '</b><span>XP</span></div><div class="kpi"><b>' + A.level().lvl + '</b><span>niveau</span></div><div class="kpi"><b>' + (s.cnt.ok + s.cnt.ko) + '</b><span>réponses</span></div><div class="kpi"><b>' + (s.cnt.ok + s.cnt.ko ? Math.round(100 * s.cnt.ok / (s.cnt.ok + s.cnt.ko)) : 0) + ' %</b><span>réussite</span></div><div class="kpi"><b>' + s.cnt.cards + '</b><span>cartes révisées</span></div><div class="kpi"><b>' + Object.keys(s.done.problems).length + '</b><span>problèmes résolus</span></div><div class="kpi"><b>' + Object.keys(s.done.lessons).length + '</b><span>leçons terminées</span></div><div class="kpi"><b>' + s.streak.best + ' j</b><span>meilleure série</span></div></div>' +
@@ -215,9 +258,9 @@ A.route('stats', el => {
     '<div class="g2"><div class="panel"><h3>Réussite par module</h3>' + (modRows.length ? bars(modRows, { max: 100 }) : '<p class="mute">Pas encore de données.</p>') + '</div>' +
     '<div class="panel"><h3>Classement des formules les plus difficiles</h3>' + (hard.length ? '<ol>' + hard.slice(0, 10).map(id => '<li><a href="#formule-' + id + '">' + esc(A.FX[id].name) + '</a> <span class="mute">· ' + s.srs[id].ko + ' erreur(s), maîtrise ' + A.mastery(id) + ' %</span></li>').join('') + '</ol>' : '<p class="mute">Étudie quelques formules pour voir ce classement.</p>') + '</div></div>' +
     '<div class="panel"><h3>Maîtrise de chaque formule</h3>' + (mastRows.length ? bars(mastRows.map(f => ({ l: '<a href="#formule-' + f.id + '">' + esc(f.name) + '</a>', v: A.mastery(f.id), t: A.mastery(f.id) + ' %', c: A.mastery(f.id) < 40 ? 'hot' : 'cy' })), { max: 100 }) : '<p class="mute">Aucune formule étudiée.</p>') + '</div>' +
-    '<div class="panel"><h3>Badges · ' + Object.keys(s.badges).length + '/' + A.BADGES.length + '</h3><div class="badges">' + A.BADGES.map(b => '<div class="badge ' + (s.badges[b.id] ? 'got' : '') + '">' + icon('star') + '<div><b>' + esc(b.n) + '</b><span>' + esc(b.d) + '</span></div></div>').join('') + '</div></div>' +
-    '<div class="g2"><div class="panel"><h3>Examens récents</h3>' + (s.exams.length ? bars(s.exams.slice(0, 10).map(e => ({ l: esc(e.label) + ' · ' + new Date(e.t).toLocaleDateString('fr-FR'), v: e.score / e.n * 100, t: e.score + '/' + e.n, c: e.score / e.n >= 0.7 ? 'cy' : 'hot' })), { max: 100 }) : '<p class="mute">Aucun examen passé.</p>') + '</div>' +
-    '<div class="panel"><h3>Records de calcul mental</h3>' + (bestRows.length ? bars(bestRows) : '<p class="mute">Aucun défi terminé.</p>') + '</div></div>' +
+    '<div class="panel"><h3>Badges · ' + badges.filter(b => s.badges[b.id]).length + '/' + badges.length + '</h3><div class="badges">' + badges.map(b => '<div class="badge ' + (s.badges[b.id] ? 'got' : '') + '">' + icon('star') + '<div><b>' + esc(b.n) + '</b><span>' + esc(b.d) + '</span></div></div>').join('') + '</div></div>' +
+    (fo ? '' : '<div class="g2"><div class="panel"><h3>Examens récents</h3>' + (s.exams.length ? bars(s.exams.slice(0, 10).map(e => ({ l: esc(e.label) + ' · ' + new Date(e.t).toLocaleDateString('fr-FR'), v: e.score / e.n * 100, t: e.score + '/' + e.n, c: e.score / e.n >= 0.7 ? 'cy' : 'hot' })), { max: 100 }) : '<p class="mute">Aucun examen passé.</p>') + '</div>' +
+    '<div class="panel"><h3>Records de calcul mental</h3>' + (bestRows.length ? bars(bestRows) : '<p class="mute">Aucun défi terminé.</p>') + '</div></div>') +
     '<div class="panel"><h3>Mes dernières erreurs</h3>' + (s.errs.length ? '<div class="errlist">' + s.errs.slice(0, 30).map(e => '<div><span class="mute">' + new Date(e.t).toLocaleDateString('fr-FR') + ' · ' + esc(modNames[e.mod] || e.mod) + '</span><br>' + esc(e.q) + '<br>Ta réponse : <b>' + esc(e.your || '—') + '</b> · attendu : ' + esc(e.right) + (e.fid && A.FX[e.fid] ? ' · <a href="#formule-' + e.fid + '">revoir la formule</a>' : '') + (e.lesson && A.LX[e.lesson] ? ' · <a href="#lecon-' + e.lesson + '">revoir la leçon</a>' : '') + (e.problem && A.PX[e.problem] ? ' · <a href="#probleme-' + e.problem + '">refaire le problème</a>' : '') + '</div>').join('') + '</div>' : '<p class="mute">Aucune erreur enregistrée.</p>') + '</div>';
 });
 
@@ -232,11 +275,20 @@ A.route('reglages', el => {
   const status = { local: 'Sauvegarde dans ce navigateur', sync: 'Synchronisation en cours…', cloud: 'Sauvegardé dans ton espace Claude, sur tous tes appareils', erreur: 'Échec de la dernière synchronisation (copie locale conservée)' }[A.Remote.status];
   el.innerHTML = '<div class="head"><div><h1>Réglages</h1><p>Objectifs, sauvegarde et données.</p></div></div>' +
     '<div class="panel"><h3>Objectifs quotidiens</h3><div class="g3"><div><label for="sg">XP par jour</label><input id="sg" type="number" min="10" max="500" value="' + s.settings.goal + '"></div><div><label for="sc">Flashcards par jour</label><input id="sc" type="number" min="1" max="200" value="' + s.settings.cards + '"></div><div><label for="se">Exercices réussis par jour</label><input id="se" type="number" min="1" max="100" value="' + s.settings.ex + '"></div></div><div class="row" style="margin-top:12px"><button class="btn" id="sv" type="button">Enregistrer</button></div></div>' +
+    '<div class="panel"><h3>Contenu de l’application</h3><div class="choices g2" id="mods"><button type="button" data-v="1" class="' + (s.settings.focus ? 'on' : '') + '"><b>Formules uniquement</b><span>Apprendre et réviser les formules, rien d’autre.</span></button><button type="button" data-v="0" class="' + (s.settings.focus ? '' : 'on') + '"><b>Toute l’école</b><span>Ajoute les cours, le calcul mental, les problèmes, les examens, les simulations, le labo et le professeur.</span></button></div></div>' +
     '<div class="panel"><h3>Application</h3>' + appTxt() + '</div>' +
     '<div class="panel"><h3>Sauvegarde</h3><p>' + esc(status) + (A.storageOk ? '' : ' · le stockage local est indisponible dans ce navigateur') + '.</p><p class="mute">La progression est enregistrée à chaque réponse. L’architecture sépare le stockage local et la synchronisation distante : un serveur peut remplacer l’une ou l’autre sans toucher aux modules.</p>' +
     '<div class="row"><button class="btn ghost" id="cp" type="button">Copier mes données</button><button class="btn ghost" id="onb" type="button">Refaire le test de positionnement</button></div>' +
     '<h4>Importer des données</h4><textarea id="imp" placeholder="Colle ici des données copiées depuis Ergol"></textarea><div class="row" style="margin-top:8px"><button class="btn ghost" id="im" type="button">Importer</button></div>' +
     '<h4>Réinitialiser</h4><p class="mute">Efface toute la progression : XP, badges, révisions, historique.</p><button class="btn ghost" id="rs" type="button">Tout effacer</button><p id="out" class="warn"></p></div>';
+  $('#mods', el).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    s.settings.focus = b.dataset.v === '1';
+    A.save();
+    A.render();
+    toast(s.settings.focus ? 'Mode formules uniquement' : 'Toute l’école est affichée', 'ok');
+  });
   if ($('#inst', el)) $('#inst', el).addEventListener('click', async () => { if (await A.install()) A.render(); });
   $('#sv', el).addEventListener('click', () => {
     const v = (id, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+$(id, el).value || lo)));

@@ -18,7 +18,7 @@ function fresh() {
     lab: { code: {} },
     mental: { best: {} }, exams: [], badges: {},
     daily: { day: null, xp: 0, cards: 0, ex: 0, bonus: false },
-    settings: { goal: 50, cards: 10, ex: 5, kbd: false },
+    settings: { goal: 50, cards: 10, ex: 5, kbd: false, focus: true },
     cnt: { cards: 0, ok: 0, ko: 0, mods: {}, tutor: 0, fastest: 0 }
   };
 }

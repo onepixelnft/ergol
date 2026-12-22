@@ -24,11 +24,14 @@ const mastered = (s, n) => Object.keys(s.srs).filter(id => {
 }).length >= n;
 const examPerfect = s => s.exams.some(e => e.n >= 10 && e.score === e.n);
 
+A.ESSENTIAL = ['thrust', 'isp', 'impulse', 'tsiolkovsky', 'newton', 'accel', 'velocity', 'position', 'torricelli', 'weight', 'kinetic', 'rocketacc', 'twr', 'drag', 'mach', 'density', 'pressure', 'sound'];
 A.BADGES = [
   { id: 'code1', n: 'Premier programme', d: 'Réussir un premier chapitre du labo de simulation.', test: s => Object.keys(s.done.lab || {}).length >= 1 },
   { id: 'codeall', n: 'Ingénieur numérique', d: 'Réussir tous les chapitres du labo de simulation.', test: s => A.LAB && Object.keys(s.done.lab || {}).length >= A.LAB.length },
   { id: 'first', n: 'Allumage', d: 'Répondre correctement à une première question.', test: s => s.cnt.ok >= 1 },
   { id: 'f10', n: 'Bibliothécaire', d: 'Étudier 10 formules différentes.', test: s => Object.keys(s.srs).length >= 10 },
+  { id: 'ess', n: 'Les essentielles', d: 'Apprendre les ' + A.ESSENTIAL.length + ' formules essentielles.', test: s => A.ESSENTIAL.every(id => s.srs[id] && s.srs[id].ok + s.srs[id].ko) },
+  { id: 'allf', n: 'Formulaire complet', d: 'Apprendre toutes les formules.', test: s => A.FORMULAS.every(f => s.srs[f.id] && s.srs[f.id].ok + s.srs[f.id].ko) },
   { id: 'm5', n: 'Mémoire de vol', d: 'Ancrer 5 formules (intervalle de révision ≥ 3 jours).', test: s => mastered(s, 5) },
   { id: 'm25', n: 'Formulaire vivant', d: 'Ancrer 25 formules.', test: s => mastered(s, 25) },
   { id: 'm60', n: 'Encyclopédie', d: 'Ancrer 60 formules.', test: s => mastered(s, 60) },
@@ -50,7 +53,6 @@ A.BADGES = [
   { id: 'tutor', n: 'Curieux', d: 'Poser une question au professeur.', test: s => s.cnt.tutor >= 1 }
 ];
 
-A.ESSENTIAL = ['thrust', 'isp', 'impulse', 'tsiolkovsky', 'newton', 'accel', 'velocity', 'position', 'torricelli', 'weight', 'kinetic', 'rocketacc', 'twr', 'drag', 'mach', 'density', 'pressure', 'sound'];
 A.learned = id => { const r = A.st.srs[id]; return !!(r && r.ok + r.ko); };
 A.essentialOrder = () => {
   const order = A.UNITS.flatMap(u => u.f);

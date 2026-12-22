@@ -30,7 +30,11 @@ A.route('formules', el => {
   const opts = () => {
     $('#fopts', el).innerHTML = st.all ? '<div class="panel flat" style="margin-top:14px"><input id="fsearch" type="search" placeholder="Rechercher : poussée, Mach, Isp…" style="width:100%" value="' + esc(st.q) + '"><div class="seg" id="fcats" style="margin-top:12px"><button type="button" data-c="" class="' + (st.cat ? '' : 'on') + '">Tous les domaines</button>' + A.CATS.map(c => '<button type="button" data-c="' + c.id + '" class="' + (st.cat === c.id ? 'on' : '') + '">' + c.n + '</button>').join('') + '</div></div>' : '';
     if (!st.all) return;
-    $('#fsearch', el).addEventListener('input', e => { st.q = e.target.value; draw(); });
+    $('#fsearch', el).addEventListener('input', e => {
+      st.q = e.target.value;
+      if (st.q && st.cat) { st.cat = ''; $$('#fcats button', el).forEach(x => x.classList.toggle('on', !x.dataset.c)); }
+      draw();
+    });
     $('#fcats', el).addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -194,7 +198,7 @@ A.route('cartes', (el, param) => {
     const nx = A.nextFormula();
     el.innerHTML = '<div class="head"><div><h1>Réviser mes formules</h1><p>Quelques minutes par jour suffisent : chaque formule revient juste avant que tu l’oublies. Tu réponds en touchant la bonne réponse.</p></div></div>' +
       '<div class="panel revise">' + (due.length ? '<div class="big">' + due.length + '</div><p>formule' + (due.length > 1 ? 's' : '') + ' à réviser aujourd’hui</p><button class="btn" id="quick" type="button">Réviser maintenant</button>' : '<h2>Tout est à jour</h2><p>Aucune formule à réviser pour l’instant. Apprends-en une nouvelle : elle rejoindra tes révisions.</p>') +
-      (nx ? '<a class="btn' + (due.length ? ' ghost' : '') + '" href="#formule-' + nx + '">Apprendre une nouvelle formule</a>' : '') + '</div>' +
+      (nx ? '<a class="btn' + (due.length ? ' ghost' : '') + '" href="#formule-' + nx + '">Apprendre une nouvelle formule</a>' : '') + (A.FORMULAS.some(f => A.learned(f.id)) ? '<a class="btn ghost" href="#cartes-test">Me tester de mémoire</a>' : '') + '</div>' +
       '<details class="panel adv"><summary>Options avancées : types de cartes, choix des formules, nombre de cartes</summary><h3>Type de carte</h3><div class="choices g2" id="cm">' + MODES.map(([v, t, d]) => '<button type="button" data-v="' + v + '" class="' + (st.mode === v ? 'on' : '') + '"><b>' + t + '</b><span>' + d + '</span></button>').join('') + '</div>' +
       '<h3 style="margin-top:18px">Formules</h3><div class="seg" id="cs">' + scopes.map(([v, l]) => '<button type="button" data-v="' + v + '" class="' + (st.scope === v ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
       '<h3 style="margin-top:18px">Nombre de cartes</h3><div class="seg" id="cn">' + [5, 10, 20, 30].map(v => '<button type="button" data-v="' + v + '" class="' + (st.n === v ? 'on' : '') + '">' + v + '</button>').join('') + '</div>' +
@@ -221,13 +225,13 @@ A.route('cartes', (el, param) => {
     if (!ids.length) ids = A.G.shuffle(order);
     return [...new Set(ids)].slice(0, st.n);
   };
-  const start = (ids, forced) => {
+  const start = (ids, forced, re) => {
     if (!ids.length) { setup(); return; }
     const mode = forced || st.mode;
     const queue = ids.map(id => ({ id, retry: false }));
     const res = [];
     let i = 0;
-    el.innerHTML = '<div class="card3"><div class="head"><div><h2 style="margin:0">Séance de flashcards</h2><p id="cinfo"></p></div><a class="btn ghost sm" href="#cartes">Terminer</a></div><div class="prog"><i id="cp"></i></div><div class="panel" id="cq"></div></div>';
+    el.innerHTML = '<div class="card3"><div class="head"><div><h2 style="margin:0">' + (mode === 'memoire' ? 'Test de mémoire' : 'Séance de flashcards') + '</h2><p id="cinfo"></p></div><a class="btn ghost sm" href="#cartes">Terminer</a></div><div class="prog"><i id="cp"></i></div><div class="panel" id="cq"></div></div>';
     const show = () => {
       if (i >= queue.length) return end();
       const it = queue[i], f = A.FX[it.id];
@@ -246,11 +250,17 @@ A.route('cartes', (el, param) => {
     const end = () => {
       const first = res.filter(r => !r.retry), ok = first.filter(r => r.ok).length;
       el.innerHTML = '<div class="card3"><div class="panel result"><p class="mute">Séance terminée</p><div class="big">' + ok + '/' + first.length + '</div><p>du premier coup</p></div><div class="panel"><h3>Détail</h3><div class="lessons">' + first.map(r => '<a class="lrow" href="#formule-' + r.id + '"><span class="t"><b>' + esc(A.FX[r.id].name) + '</b><span>prochaine révision ' + nextTxt(r.id) + '</span></span><span class="' + (r.ok ? 'ok' : 'warn') + '">' + (r.ok ? 'réussie' : 'à revoir') + '</span></a>').join('') + '</div></div><div class="row"><button class="btn" id="again" type="button">Nouvelle séance</button><a class="btn ghost" href="#tableau">Accueil</a></div></div>';
-      $('#again', el).addEventListener('click', () => start(forced ? A.G.shuffle(A.dueList()).slice(0, 10) : pick(), forced));
+      $('#again', el).addEventListener('click', () => start(re ? re() : forced ? A.G.shuffle(A.dueList()).slice(0, 10) : pick(), forced, re));
     };
     show();
   };
   if (one) { start([one.id], 'facile'); return; }
+  if (param === 'test') {
+    const pool = pathOrder().filter(A.learned);
+    const re = () => A.G.shuffle(pool.length ? pool : A.essentialOrder()).slice(0, 10);
+    start(re(), 'memoire', re);
+    return;
+  }
   setup();
 });
 function nextTxt(id) {
