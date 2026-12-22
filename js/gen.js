@@ -8,6 +8,8 @@ const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i-
 const int = R.int, pick = R.pick;
 const fx = h => '<span class="fx">' + h + '</span>';
 const SUPN = n => E.sup(n);
+const sn = n => (n < 0 ? '−' + -n : '' + n);
+const sp = n => (n < 0 ? '(−' + -n + ')' : '' + n);
 
 function mcq(html, correct, wrong, extra = {}) {
   const opts = shuffle([correct, ...wrong.slice(0, 3)]);
@@ -57,8 +59,8 @@ const M = {
     return { html: fx(fr(a, b) + ' ÷ ' + fr(c, d)), a: (a / b) / (c / d), tol: 0.003, explain: `Diviser = multiplier par l’inverse : ${a}/${b} × ${d}/${c} = ${a * d}/${b * c} ≈ ${fm(a * d / (b * c), 4)}.` };
   },
   pct(l) {
-    if (l === 1) { const p = pick([10, 25, 50, 20]), y = pick([40, 80, 120, 200, 360, 1000]); return { html: p + ' % de ' + y, a: p * y / 100, explain: `${p} % = ${p / 100}. ${y} × ${p / 100} = ${p * y / 100}.` }; }
-    if (l === 2) { const p = pick([5, 15, 30, 40, 75, 12]), y = pick([60, 80, 120, 240, 500, 1500]); return { html: p + ' % de ' + y, a: p * y / 100, tol: 1e-6, explain: `10 % de ${y} = ${y / 10}, puis adapte : ${p} % = ${fm(p * y / 100)}.` }; }
+    if (l === 1) { const p = pick([10, 25, 50, 20]), y = pick([40, 80, 120, 200, 360, 1000]); return { html: p + ' % de ' + y, a: p * y / 100, explain: `${p} % = ${fm(p / 100)}. ${y} × ${fm(p / 100)} = ${fm(p * y / 100)}.` }; }
+    if (l === 2) { const p = pick([5, 15, 30, 40, 75, 12]), y = pick([60, 80, 120, 240, 500, 1500]); return { html: p + ' % de ' + y, a: p * y / 100, tol: 1e-6, explain: `10 % de ${y} = ${fm(y / 10)}, puis adapte : ${p} % = ${fm(p * y / 100)}.` }; }
     if (l === 3) { const p = pick([10, 20, 25, 15, 8]), y = pick([200, 400, 3000, 7500]), up = Math.random() < 0.5; return { html: y + (up ? ' augmenté de ' : ' diminué de ') + p + ' %', a: y * (1 + (up ? p : -p) / 100), explain: `Multiplie par ${fm(1 + (up ? p : -p) / 100)} : ${fm(y * (1 + (up ? p : -p) / 100))}.` }; }
     if (Math.random() < 0.5) { const a = pick([30, 45, 60, 90, 120]), b = pick([150, 200, 240, 300, 600]); return { html: 'Quel pourcentage de ' + b + ' représente ' + a + ' ?', a: a / b * 100, tol: 0.005, unit: '%', explain: `${a}/${b} = ${fm(a / b, 4)}, soit ${fm(a / b * 100, 4)} %.` }; }
     const p = pick([20, 25, 50]), z = pick([120, 150, 300, 600]);
@@ -67,10 +69,10 @@ const M = {
   sci(l) {
     const a = l === 1 ? int(1, 3) : int(2, 9), b = l === 1 ? int(1, 3) : int(2, 9), m = int(-4, 8), n = int(-5, 8);
     const s = (x, e) => x + ' × 10<sup>' + (e < 0 ? '−' + -e : e) + '</sup>';
-    if (l <= 2) return { html: fx('(' + s(a, m) + ') × (' + s(b, n) + ')'), a: a * b * 10 ** (m + n), tol: 1e-6, explain: `${a} × ${b} = ${a * b} et ${m} + ${n} = ${m + n} : ${fm(a * b * 10 ** (m + n))}.`, sci: true };
-    if (l === 3) return { html: fx('(' + s(a * b, m) + ') ÷ (' + s(b, n) + ')'), a: a * 10 ** (m - n), tol: 1e-6, explain: `${a * b} ÷ ${b} = ${a} et ${m} − (${n}) = ${m - n} : ${fm(a * 10 ** (m - n))}.`, sci: true };
+    if (l <= 2) return { html: fx('(' + s(a, m) + ') × (' + s(b, n) + ')'), a: a * b * 10 ** (m + n), tol: 1e-6, explain: `${a} × ${b} = ${a * b} et ${sn(m)} + ${sp(n)} = ${sn(m + n)} : ${fm(a * b * 10 ** (m + n))}.`, sci: true };
+    if (l === 3) return { html: fx('(' + s(a * b, m) + ') ÷ (' + s(b, n) + ')'), a: a * 10 ** (m - n), tol: 1e-6, explain: `${a * b} ÷ ${b} = ${a} et ${sn(m)} − ${sp(n)} = ${sn(m - n)} : ${fm(a * 10 ** (m - n))}.`, sci: true };
     const c = int(2, 5), k = int(-3, 4);
-    return { html: fx('(' + s(a, m) + ') × (' + s(b, n) + ') ÷ (' + s(c, k) + ')'), a: a * b / c * 10 ** (m + n - k), tol: 0.005, explain: `Mantisses : ${a} × ${b} / ${c} ≈ ${fm(a * b / c, 3)} ; exposants : ${m} + ${n} − (${k}) = ${m + n - k}. Résultat ≈ ${fm(a * b / c * 10 ** (m + n - k), 4)}.`, sci: true };
+    return { html: fx('(' + s(a, m) + ') × (' + s(b, n) + ') ÷ (' + s(c, k) + ')'), a: a * b / c * 10 ** (m + n - k), tol: 0.005, explain: `Mantisses : ${a} × ${b} / ${c} ≈ ${fm(a * b / c, 3)} ; exposants : ${sn(m)} + ${sp(n)} − ${sp(k)} = ${sn(m + n - k)}. Résultat ≈ ${fm(a * b / c * 10 ** (m + n - k), 4)}.`, sci: true };
   },
   conv(l) {
     const T = [
@@ -106,11 +108,11 @@ const M = {
   p10(l) {
     const a = int(-6, 9), b = int(-6, 9), c = int(-6, 9);
     const s = e => '10<sup>' + (e < 0 ? '−' + -e : e) + '</sup>';
-    if (l === 1) return { html: fx(s(a) + ' × ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a + b, tol: 0, explain: `On additionne : ${a} + (${b}) = ${a + b}.` };
-    if (l === 2) return { html: fx(s(a) + ' ÷ ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a - b, tol: 0, explain: `On soustrait : ${a} − (${b}) = ${a - b}.` };
-    if (l === 3) return { html: fx(s(a) + ' × ' + s(b) + ' ÷ ' + s(c)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a + b - c, tol: 0, explain: `${a} + (${b}) − (${c}) = ${a + b - c}.` };
+    if (l === 1) return { html: fx(s(a) + ' × ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a + b, tol: 0, explain: `On additionne : ${sn(a)} + ${sp(b)} = ${sn(a + b)}.` };
+    if (l === 2) return { html: fx(s(a) + ' ÷ ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a - b, tol: 0, explain: `On soustrait : ${sn(a)} − ${sp(b)} = ${sn(a - b)}.` };
+    if (l === 3) return { html: fx(s(a) + ' × ' + s(b) + ' ÷ ' + s(c)) + '<br><span class="mute">Donne l’exposant n.</span>', a: a + b - c, tol: 0, explain: `${sn(a)} + ${sp(b)} − ${sp(c)} = ${sn(a + b - c)}.` };
     const k = int(2, 4), m = int(-4, 5);
-    return { html: fx('(' + s(m) + ')<sup>' + k + '</sup> × ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: m * k + b, tol: 0, explain: `(10^${m})^${k} = 10^${m * k}, puis ${m * k} + (${b}) = ${m * k + b}.` };
+    return { html: fx('(' + s(m) + ')<sup>' + k + '</sup> × ' + s(b)) + '<br><span class="mute">Donne l’exposant n.</span>', a: m * k + b, tol: 0, explain: `(10^${sn(m)})^${k} = 10^${sn(m * k)}, puis ${sn(m * k)} + ${sp(b)} = ${sn(m * k + b)}.` };
   },
   dec(l) {
     if (l === 1) { const a = int(1, 9), b = int(2, 9); return { html: fx('0,' + a + ' × ' + b), a: a * b / 10, tol: 1e-9, explain: `${a} × ${b} = ${a * b}, puis une décimale : ${fm(a * b / 10)}.` }; }

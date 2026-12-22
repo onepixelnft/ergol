@@ -1,4 +1,4 @@
-const CACHE = 'ergol-v1';
+const CACHE = 'ergol-v2';
 const FILES = [
   './',
   'index.html',
@@ -36,7 +36,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -46,8 +46,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !/^https?:/.test(req.url)) return;
+  const own = new URL(req.url).origin === self.location.origin;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(own ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : req).then(r => {
+      const res = r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
       if (res.ok || res.type === 'opaque') {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));

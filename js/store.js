@@ -18,7 +18,7 @@ function fresh() {
     lab: { code: {} },
     mental: { best: {} }, exams: [], badges: {},
     daily: { day: null, xp: 0, cards: 0, ex: 0, bonus: false },
-    settings: { goal: 50, cards: 10, ex: 5 },
+    settings: { goal: 50, cards: 10, ex: 5, kbd: false },
     cnt: { cards: 0, ok: 0, ko: 0, mods: {}, tutor: 0, fastest: 0 }
   };
 }
@@ -50,11 +50,20 @@ A.save = () => {
   A.st.upd = Date.now();
   clearTimeout(tLocal);
   tLocal = setTimeout(() => {
+    tLocal = null;
     try { localStorage.setItem(KEY, JSON.stringify(A.st)); } catch (e) {}
     Remote.push();
   }, 250);
   emit('save');
 };
+A.flush = () => {
+  if (!tLocal) return;
+  clearTimeout(tLocal);
+  tLocal = null;
+  try { localStorage.setItem(KEY, JSON.stringify(A.st)); } catch (e) {}
+};
+addEventListener('pagehide', A.flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') A.flush(); });
 
 const Remote = {
   ref: null, ready: false, busy: false, again: false, status: 'local', timer: null,
@@ -205,7 +214,7 @@ A.difficulty = id => {
 };
 A.dueList = () => {
   const now = Date.now();
-  return Object.entries(A.st.srs).filter(([id, s]) => A.FX[id] && s.last && s.due <= now).map(([id]) => id);
+  return Object.entries(A.st.srs).filter(([id, s]) => A.FX[id] && s.ok + s.ko > 0 && s.due <= now).map(([id]) => id);
 };
 
 A.logErr = e => {
@@ -214,6 +223,14 @@ A.logErr = e => {
   A.save();
 };
 
+A.streakNow = () => {
+  const s = A.st.streak;
+  return s.last && dayNum(dayKey()) - dayNum(s.last) <= 1 ? s.cur : 0;
+};
+A.today = () => {
+  const d = A.st.daily;
+  return d.day === dayKey() ? d : { day: dayKey(), xp: 0, cards: 0, ex: 0, bonus: false };
+};
 A.dayKey = dayKey;
 A.dayNum = dayNum;
 A.fresh = fresh;

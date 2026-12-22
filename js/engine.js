@@ -14,6 +14,7 @@ function norm(s) {
     .replace(/[₀₁₂₃ₑₐₚₜₓᵧ]/g, c => SUBS[c])
     .replace(/(\d)\s*[xX×]\s*10\s*\^/g, '$1*10^')
     .replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-')
+    .replace(/([⁻⁺]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, sg, d) => '^(' + (sg === '⁻' ? '-' : '') + [...d].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('') + ')')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/½/g, '(1/2)')
     .replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/ṁ/g, 'mdot')
     .replace(/ρ/g, 'rho').replace(/γ/g, 'gamma').replace(/μ/g, 'mu').replace(/θ/g, 'theta')

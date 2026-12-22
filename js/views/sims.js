@@ -137,7 +137,8 @@ const SIMV = {
       c.fillStyle = cssColor('--mute');
       c.font = '12px "IBM Plex Sans", sans-serif';
       for (const f of [0.1, 0.25, 0.5, 1]) { const yy = H - 40 - (H - 80) * Math.sqrt(f); c.beginPath(); c.moveTo(50, yy); c.lineTo(W, yy); c.stroke(); c.fillText(E.fmt(top * f / 1000, 2) + ' km', 6, yy + 4); }
-      const x = W * 0.55;
+      const narrow = W < 520;
+      const x = narrow ? W * 0.4 : W * 0.55, tx = narrow ? W - 126 : W - 170;
       if (s.burning && R.lift) {
         const fl = c.createLinearGradient(0, y + 30, 0, y + 80);
         fl.addColorStop(0, '#fff3d6'); fl.addColorStop(0.4, '#ff9160'); fl.addColorStop(1, '#ff916000');
@@ -150,14 +151,14 @@ const SIMV = {
       c.beginPath(); c.moveTo(x - 10, y + 16); c.lineTo(x - 20, y + 32); c.lineTo(x - 10, y + 30); c.fill();
       c.beginPath(); c.moveTo(x + 10, y + 16); c.lineTo(x + 20, y + 32); c.lineTo(x + 10, y + 30); c.fill();
       c.fillStyle = '#e9eeff';
-      c.font = '600 15px "Chakra Petch", sans-serif';
-      c.fillText('t = ' + E.fmt(s.t, 3) + ' s', W - 170, 26);
-      c.font = '13px "IBM Plex Sans", sans-serif';
-      c.fillText('h = ' + E.fmt(s.h / 1000, 3) + ' km', W - 170, 46);
-      c.fillText('v = ' + E.fmt(s.v, 3) + ' m/s', W - 170, 64);
-      c.fillText('a = ' + E.fmt(s.a, 3) + ' m/s²', W - 170, 82);
-      c.fillText('m = ' + E.fmt(s.m / 1000, 3) + ' t', W - 170, 100);
-      c.fillText(s.burning ? 'moteur allumé' : 'moteur éteint', W - 170, 118);
+      c.font = (narrow ? '600 13px' : '600 15px') + ' "Chakra Petch", sans-serif';
+      c.fillText('t = ' + E.fmt(s.t, 3) + ' s', tx, 26);
+      c.font = (narrow ? '12px' : '13px') + ' "IBM Plex Sans", sans-serif';
+      c.fillText('h = ' + E.fmt(s.h / 1000, 3) + ' km', tx, 46);
+      c.fillText('v = ' + E.fmt(s.v, 3) + ' m/s', tx, 64);
+      c.fillText('a = ' + E.fmt(s.a, 3) + ' m/s²', tx, 82);
+      c.fillText('m = ' + E.fmt(s.m / 1000, 3) + ' t', tx, 100);
+      c.fillText(s.burning ? 'moteur allumé' : 'moteur éteint', tx, 118);
       const ch = (id, key, mul = 1, col) => plot($('#' + id, el), { series: [{ pts: R.out.map(o => [o.t, o[key] * mul]), color: col }], dot: { x: s.t, y: s[key] * mul }, marks: R.lift ? [{ x: R.tb, label: 'extinction' }] : [] });
       ch('c1', 'h', 0.001, '--cy'); ch('c2', 'v', 1, '--vi'); ch('c3', 'a', 1, '--hot'); ch('c4', 'm', 0.001, '--cy');
     };

@@ -163,8 +163,34 @@ function bindExpr(root, f) {
   upd();
 }
 
+const PFX = { k: 1e3, M: 1e6, G: 1e9, m: 1e-3, 'µ': 1e-6, 'μ': 1e-6 };
+const squash = s => String(s).replace(/[\s\u00a0\u202f]+/g, '').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/[*×∙⋅]/g, '·');
+function readNum(raw, unit) {
+  let s = String(raw).trim();
+  const cut = Math.max(s.lastIndexOf('='), s.lastIndexOf('≈'));
+  if (cut >= 0) s = s.slice(cut + 1).trim();
+  s = s.replace(/^~\s*/, '');
+  let k = 1;
+  const u = String(unit || '').trim();
+  if (u && u !== 'sans unité') {
+    const cs = squash(s), cu = squash(u);
+    if (cs.length > cu.length && cs.endsWith(cu)) {
+      s = cs.slice(0, -cu.length);
+      const p = s.slice(-1);
+      if (PFX[p] && /[\d.,)]$/.test(s.slice(0, -1))) { k = PFX[p]; s = s.slice(0, -1); }
+    }
+  }
+  let x;
+  try { x = E.parseNum(s); }
+  catch (e) {
+    if (/^Donne un nombre/.test(e.message)) throw new Error('Écris seulement le nombre' + (u && u !== 'sans unité' ? ', l’unité (' + u + ') est déjà indiquée' : ', sans lettres') + '.');
+    throw e;
+  }
+  return x * k;
+}
+
 function checkNum(q, raw) {
-  const x = E.parseNum(raw);
+  const x = readNum(raw, q.unit);
   if (q.tol === 0) return { ok: x === q.a || (q.alt || []).includes(x), x };
   const tol = q.tol ?? 0.01;
   return { ok: E.relErr(x, q.a) <= tol || (Math.abs(q.a) < 1e-9 && Math.abs(x) < 1e-9), x };
@@ -180,8 +206,10 @@ function answerHtml(q) {
   return q.answer || '';
 }
 
+const NUMKEYS = [['-', '−', 'moins'], ['×10^', '×10ⁿ', 'fois dix puissance'], ['/', '÷', 'divisé par'], ['^', 'xʸ', 'puissance'], ['(', '(', 'parenthèse ouvrante'], [')', ')', 'parenthèse fermante'], ['√(', '√', 'racine carrée'], ['π', 'π', 'pi']];
+
 const Q = {};
-Q.record = (q, res, kind = 'ex') => {
+Q.record =(q, res, kind = 'ex') => {
   const xp = res.ok ? Math.max(1, Math.round((q.xp || 5) * Math.pow(0.75, res.hints || 0))) : 1;
   A.award(xp, q.mod, res.ok, kind);
   if (q.tag && q.tag.fid && A.FX[q.tag.fid]) A.grade(q.tag.fid, res.grade ?? (res.ok ? (res.hints ? 3 : 4) : 1));
@@ -195,7 +223,10 @@ Q.render = (el, q, o = {}) => {
   const hint = q.hints && q.hints.length && !o.noHints;
   const unit = q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '';
   let area = '';
-  if (q.kind === 'num') area = '<div class="numw"><input id="qin" inputmode="decimal" autocomplete="off" placeholder="Ta réponse">' + unit + '</div><p class="tip">Virgule ou point, notation 3e5 ou 3×10^5 et fractions acceptées.</p>';
+  const full = !!(A.st.settings && A.st.settings.kbd);
+  if (q.kind === 'num') area = '<div class="numw"><input id="qin" inputmode="' + (full ? 'text' : 'decimal') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ta réponse" aria-label="Ta réponse">' + unit + '</div>' +
+    '<div class="numkeys">' + NUMKEYS.map(([v, l, n]) => '<button type="button" class="chip op" data-key="' + esc(v) + '" aria-label="' + n + '">' + l + '</button>').join('') + '<button type="button" class="chip kbd" data-act="kbd">' + (full ? 'Clavier 123' : 'Clavier abc') + '</button></div>' +
+    '<p class="tip">Virgule ou point, 3e5 ou 3×10^5, fractions et unité acceptées.</p>';
   if (q.kind === 'expr') area = exprBox(q.f, q.mode, q.t);
   if (q.kind === 'mcq') area = '<div class="opts">' + q.opts.map((x, i) => '<button type="button" class="opt" data-i="' + i + '">' + x + '</button>').join('') + '</div>';
   if (q.kind === 'self') area = '<div class="selfw"><button type="button" class="btn ghost" data-act="reveal">Révéler la réponse</button><div class="reveal" hidden>' + q.answer + '</div></div>';
@@ -254,7 +285,22 @@ Q.render = (el, q, o = {}) => {
       } else b.classList.add('picked');
       finish(i === q.a, String(q.opts[i]).replace(/<\/?(sub|sup|var)>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), { pick: i });
     }
+    if (b.dataset.key !== undefined && inp) {
+      const v = b.dataset.key, p = inp.selectionStart ?? inp.value.length, pe = inp.selectionEnd ?? p;
+      inp.value = inp.value.slice(0, p) + v + inp.value.slice(pe);
+      inp.focus();
+      inp.setSelectionRange(p + v.length, p + v.length);
+      msg.textContent = '';
+    }
     const act = b.dataset.act;
+    if (act === 'kbd' && inp) {
+      A.st.settings.kbd = !A.st.settings.kbd;
+      A.save();
+      inp.setAttribute('inputmode', A.st.settings.kbd ? 'text' : 'decimal');
+      b.textContent = A.st.settings.kbd ? 'Clavier 123' : 'Clavier abc';
+      inp.blur();
+      inp.focus();
+    }
     if (act === 'ok') submit();
     if (act === 'skip') finish(false, '(passé)');
     if (act === 'hint' && hints < q.hints.length) {
@@ -288,8 +334,9 @@ A.render = () => {
   const i = h.indexOf('-');
   const name = i < 0 ? h : h.slice(0, i), param = i < 0 ? '' : h.slice(i + 1);
   const fn = routes[name] || routes.tableau;
-  const view = $('#view');
-  view.innerHTML = '';
+  const prev = $('#view');
+  const view = prev.cloneNode(false);
+  prev.replaceWith(view);
   view.className = 'view v-' + name;
   try { fn(view, param); } catch (e) { console.error(e); view.innerHTML = '<div class="panel"><h2>Erreur d’affichage</h2><p>' + esc(e.message) + '</p></div>'; }
   const navName = name === 'lecon' && A.LX[param] && A.LX[param].mod === 'simu' ? 'labo' : name;

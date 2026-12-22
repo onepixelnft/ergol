@@ -4,10 +4,10 @@ const { esc, $, $$, icon, ring, bars, fx, toast } = A.ui;
 const E = A.E;
 
 A.drawTop = () => {
-  const L = A.level(), s = A.st, d = s.daily, g = s.settings;
+  const L = A.level(), s = A.st, d = A.today(), g = s.settings;
   const dp = Math.min(1, (Math.min(1, d.xp / g.goal) + Math.min(1, d.cards / g.cards) + Math.min(1, d.ex / g.ex)) / 3);
   $('#lvbox').innerHTML = ring(L.pct, 40, L.lvl) + '<span class="lvt"><b>' + A.RANKS[s.rank] + '</b><span class="xpbar"><i style="width:' + (L.pct * 100).toFixed(1) + '%"></i></span><span class="mute" style="font-size:12px">' + s.xp + ' XP · niveau ' + L.lvl + '</span></span>';
-  $('#streak').innerHTML = icon('flame') + (s.streak.cur || 0) + ' j';
+  $('#streak').innerHTML = icon('flame') + A.streakNow() + ' j';
   $('#streak').title = 'Série de jours consécutifs (record : ' + s.streak.best + ')';
   $('#daily').innerHTML = ring(dp, 26) + 'Objectifs ' + Math.round(dp * 100) + ' %';
 };

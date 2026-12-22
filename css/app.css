@@ -1,4 +1,6 @@
 [hidden]{display:none!important}
+button,a,.chip,.opt,input,select,textarea,summary{touch-action:manipulation}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{color-scheme:dark;--bg:#060a1c;--bg2:#0b1231;--bg3:#121b45;--line:#1f2c62;--ink:#e9eeff;--mute:#9aa6d6;--cy:#46d9ec;--cy2:#1a8fb0;--vi:#9d80ff;--vi2:#5b3fd1;--hot:#ff9160;--bad:#ff7c8f;--good:#46d9ec;--r:14px;--fmath:"STIX Two Text","Cambria Math","Times New Roman",serif;--fhead:"Chakra Petch","Segoe UI",system-ui,sans-serif;--fbody:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--fmono:"IBM Plex Mono",Consolas,monospace}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -120,6 +122,9 @@ label{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
 .numw input{flex:1;max-width:320px;font-size:18px}
 .unit{color:var(--mute);font-family:var(--fmath);font-size:18px}
 .tip{color:var(--mute);font-size:13px;margin:0}
+.numkeys{display:flex;flex-wrap:wrap;gap:6px}
+.numkeys .chip{min-width:46px;font-size:18px}
+.numkeys .kbd{font:600 14px var(--fbody);color:var(--cy);font-family:var(--fbody)}
 .exprw input{width:100%;font-family:var(--fmono);font-size:17px}
 .prev{min-height:48px;padding:8px 4px;font-size:20px;overflow-x:auto;line-height:1.8}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -382,4 +387,7 @@ table{font-size:13px}
 .urow .num{display:none}
 .m{max-width:100%}
 }
+@media (hover:hover) and (pointer:fine){.numkeys{display:none}}
+@media (max-width:600px){.fx{white-space:normal}}
+@media (pointer:coarse){textarea,select,#code{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
